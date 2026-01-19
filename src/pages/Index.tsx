@@ -31,7 +31,7 @@ const Index = () => {
               years={years}
               onYearChange={setSelectedYear}
             />
-            <AddBookForm onAddBook={addBook} />
+            <AddBookForm onAddBook={addBook} selectedYear={selectedYear} availableYears={years} />
           </div>
           
           <StatsBar books={books} year={selectedYear} />
