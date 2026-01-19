@@ -12,10 +12,19 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Plus, BookOpen } from 'lucide-react';
 
 interface AddBookFormProps {
-  onAddBook: (book: BookFormData) => void;
+  onAddBook: (book: BookFormData, year: number) => void;
+  selectedYear: number;
+  availableYears: number[];
 }
 
 const initialFormData: BookFormData = {
@@ -27,17 +36,26 @@ const initialFormData: BookFormData = {
   rating: 0,
 };
 
-export function AddBookForm({ onAddBook }: AddBookFormProps) {
+export function AddBookForm({ onAddBook, selectedYear, availableYears }: AddBookFormProps) {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState<BookFormData>(initialFormData);
+  const [targetYear, setTargetYear] = useState<number>(selectedYear);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title.trim() || !formData.author.trim()) return;
     
-    onAddBook(formData);
+    onAddBook(formData, targetYear);
     setFormData(initialFormData);
+    setTargetYear(selectedYear);
     setOpen(false);
+  };
+
+  const handleOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+    if (isOpen) {
+      setTargetYear(selectedYear);
+    }
   };
 
   const handleChange = (
@@ -48,7 +66,7 @@ export function AddBookForm({ onAddBook }: AddBookFormProps) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button className="gap-2 gradient-warm text-primary-foreground shadow-book hover:shadow-hover transition-all duration-300">
           <Plus className="w-5 h-5" />
@@ -62,6 +80,22 @@ export function AddBookForm({ onAddBook }: AddBookFormProps) {
             Add a New Book
           </DialogTitle>
         </DialogHeader>
+        
+        <div className="space-y-2">
+          <Label>Year</Label>
+          <Select value={targetYear.toString()} onValueChange={(v) => setTargetYear(parseInt(v))}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {availableYears.map((year) => (
+                <SelectItem key={year} value={year.toString()}>
+                  {year}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           <div className="space-y-2">
             <Label htmlFor="title">Title *</Label>

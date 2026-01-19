@@ -22,11 +22,11 @@ export function useBooks() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
   }, [books]);
 
-  const addBook = (bookData: BookFormData) => {
+  const addBook = (bookData: BookFormData, year?: number) => {
     const newBook: Book = {
       ...bookData,
       id: crypto.randomUUID(),
-      year: selectedYear,
+      year: year ?? selectedYear,
       dateAdded: new Date().toISOString(),
     };
     setBooks((prev) => [newBook, ...prev]);
@@ -51,8 +51,11 @@ export function useBooks() {
   const getAvailableYears = () => {
     const years = [...new Set(books.map((book) => book.year))];
     const currentYear = new Date().getFullYear();
-    if (!years.includes(currentYear)) {
-      years.push(currentYear);
+    // Include current year and all years back to 2015 for adding to past years
+    for (let y = currentYear; y >= 2015; y--) {
+      if (!years.includes(y)) {
+        years.push(y);
+      }
     }
     return years.sort((a, b) => b - a);
   };
