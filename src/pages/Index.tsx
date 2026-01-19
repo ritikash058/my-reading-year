@@ -1,12 +1,53 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { Header } from '@/components/Header';
+import { YearSelector } from '@/components/YearSelector';
+import { AddBookForm } from '@/components/AddBookForm';
+import { BookCard } from '@/components/BookCard';
+import { EmptyState } from '@/components/EmptyState';
+import { StatsBar } from '@/components/StatsBar';
+import { useBooks } from '@/hooks/useBooks';
 
 const Index = () => {
+  const {
+    books,
+    selectedYear,
+    setSelectedYear,
+    addBook,
+    deleteBook,
+    getAvailableYears,
+  } = useBooks();
+
+  const years = getAvailableYears();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <Header />
+      
+      <main className="container max-w-2xl mx-auto px-4 py-6 pb-24">
+        {/* Year Selector & Stats */}
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <YearSelector
+              selectedYear={selectedYear}
+              years={years}
+              onYearChange={setSelectedYear}
+            />
+            <AddBookForm onAddBook={addBook} />
+          </div>
+          
+          <StatsBar books={books} year={selectedYear} />
+        </div>
+
+        {/* Book List */}
+        <div className="space-y-4">
+          {books.length === 0 ? (
+            <EmptyState year={selectedYear} />
+          ) : (
+            books.map((book) => (
+              <BookCard key={book.id} book={book} onDelete={deleteBook} />
+            ))
+          )}
+        </div>
+      </main>
     </div>
   );
 };

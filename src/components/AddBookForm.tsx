@@ -1,0 +1,153 @@
+import { useState } from 'react';
+import { BookFormData } from '@/types/book';
+import { StarRating } from './StarRating';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Plus, BookOpen } from 'lucide-react';
+
+interface AddBookFormProps {
+  onAddBook: (book: BookFormData) => void;
+}
+
+const initialFormData: BookFormData = {
+  title: '',
+  author: '',
+  imageUrl: '',
+  whereRead: '',
+  review: '',
+  rating: 0,
+};
+
+export function AddBookForm({ onAddBook }: AddBookFormProps) {
+  const [open, setOpen] = useState(false);
+  const [formData, setFormData] = useState<BookFormData>(initialFormData);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.title.trim() || !formData.author.trim()) return;
+    
+    onAddBook(formData);
+    setFormData(initialFormData);
+    setOpen(false);
+  };
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button className="gap-2 gradient-warm text-primary-foreground shadow-book hover:shadow-hover transition-all duration-300">
+          <Plus className="w-5 h-5" />
+          Add Book
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 font-display text-xl">
+            <BookOpen className="w-5 h-5 text-primary" />
+            Add a New Book
+          </DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+          <div className="space-y-2">
+            <Label htmlFor="title">Title *</Label>
+            <Input
+              id="title"
+              name="title"
+              placeholder="The Great Gatsby"
+              value={formData.title}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="author">Author *</Label>
+            <Input
+              id="author"
+              name="author"
+              placeholder="F. Scott Fitzgerald"
+              value={formData.author}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="imageUrl">Cover Image URL</Label>
+            <Input
+              id="imageUrl"
+              name="imageUrl"
+              type="url"
+              placeholder="https://example.com/cover.jpg"
+              value={formData.imageUrl}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="whereRead">Where did you read it?</Label>
+            <Input
+              id="whereRead"
+              name="whereRead"
+              placeholder="Coffee shop, Beach, Home..."
+              value={formData.whereRead}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Your Rating</Label>
+            <StarRating
+              rating={formData.rating}
+              onRatingChange={(rating) =>
+                setFormData((prev) => ({ ...prev, rating }))
+              }
+              size="lg"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="review">Your Review</Label>
+            <Textarea
+              id="review"
+              name="review"
+              placeholder="What did you think of this book?"
+              value={formData.review}
+              onChange={handleChange}
+              rows={3}
+            />
+          </div>
+
+          <div className="flex gap-3 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={() => setOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" className="flex-1 gradient-warm text-primary-foreground">
+              Add Book
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
