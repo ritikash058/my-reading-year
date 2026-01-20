@@ -8,6 +8,7 @@ export function useBooks() {
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
+  
   const fetchBooks = useCallback(async (year: number) => {
     setIsLoading(true);
     try {

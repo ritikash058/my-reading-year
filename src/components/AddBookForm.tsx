@@ -12,8 +12,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Plus, BookOpen } from 'lucide-react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 interface AddBookFormProps {
   onAddBook: (book: BookFormData, year: number) => void;
@@ -54,6 +60,7 @@ export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYe
     }
 
     setFormData(initialFormData);
+    setTargetYear(selectedYear);
     setTargetYear(selectedYear);
     setOpen(false);
   };
