@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => ({
     hmr: {
       overlay: false,
     },
+    allowedHosts: ['precise-swan-noble.ngrok-free.app'],
   },
   plugins: [
     react(),

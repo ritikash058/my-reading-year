@@ -1,6 +1,6 @@
 import { Book } from '@/types/book';
 import { StarRating } from './StarRating';
-import { MapPin, Trash2 } from 'lucide-react';
+import { Edit, MapPin, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -17,19 +17,20 @@ import {
 interface BookCardProps {
   book: Book;
   onDelete: (id: string) => void;
+  onEdit: (book: Book) => void;
 }
 
-export function BookCard({ book, onDelete }: BookCardProps) {
+export function BookCard({ book, onDelete, onEdit }: BookCardProps) {
   return (
     <div className="group relative bg-card rounded-lg shadow-card hover:shadow-hover transition-all duration-300 overflow-hidden animate-fade-in">
-      <div className="flex gap-4 p-4">
+      <div className="flex flex-col gap-4 px-2">
         {/* Book Cover */}
-        <div className="flex-shrink-0 w-24 h-36 rounded-md overflow-hidden shadow-book bg-secondary">
+        <div className="flex-shrink-0 w-full h-full rounded-md overflow-hidden shadow-book bg-secondary">
           {book.imageUrl ? (
             <img
               src={book.imageUrl}
               alt={book.title}
-              className="w-full h-full object-cover"
+              className="w-full h-40 object-contain"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = '/placeholder.svg';
               }}
@@ -44,14 +45,13 @@ export function BookCard({ book, onDelete }: BookCardProps) {
         </div>
 
         {/* Book Info */}
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 p-3">
           <h3 className="font-display font-semibold text-lg text-foreground truncate">
             {book.title}
           </h3>
           <p className="text-muted-foreground text-sm mb-2">{book.author}</p>
           
           <StarRating rating={book.rating} readonly size="sm" />
-          
           {book.whereRead && (
             <div className="flex items-center gap-1 mt-2 text-muted-foreground text-xs">
               <MapPin className="w-3 h-3" />
@@ -66,32 +66,47 @@ export function BookCard({ book, onDelete }: BookCardProps) {
           )}
         </div>
 
-        {/* Delete Button */}
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
-            >
-              <Trash2 className="w-4 h-4" />
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete this book?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This will remove "{book.title}" from your reading list. This action cannot be undone.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={() => onDelete(book.id)}>
-                Delete
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <div className='flex-1 p-3'>
+            {/* edit button */}
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => onEdit(book)}
+                className="absolute bottom-2 right-8 transition-opacity text-muted-foreground hover:text-destructive"
+              >
+                <Edit className="w-4 h-4" />
+              </Button>
+            </AlertDialogTrigger>
+          </AlertDialog>
+          {/* Delete Button */}
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute bottom-2 right-2 transition-opacity text-muted-foreground hover:text-destructive"
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete this book?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will remove "{book.title}" from your reading list. This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={() => onDelete(book.id)}>
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
       </div>
     </div>
   );

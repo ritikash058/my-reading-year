@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { BookFormData } from '@/types/book';
+import { useEffect, useState } from 'react';
+import { Book, BookFormData } from '@/types/book';
 import { StarRating } from './StarRating';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,9 +13,14 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Plus, BookOpen } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 interface AddBookFormProps {
-  onAddBook: (book: BookFormData) => void;
+  onAddBook: (book: BookFormData, year: number) => void;
+  onBookUpdate: (id:string, book: BookFormData) => void;
+  selectedYear: number;
+  availableYears: number[];
+  editingBook: Book | null;
 }
 
 const initialFormData: BookFormData = {
@@ -27,16 +32,29 @@ const initialFormData: BookFormData = {
   rating: 0,
 };
 
-export function AddBookForm({ onAddBook }: AddBookFormProps) {
+export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYears, editingBook }: AddBookFormProps) {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState<BookFormData>(initialFormData);
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const [targetYear, setTargetYear] = useState<number>(selectedYear);
+  useEffect(() => {
+    if (editingBook) {
+      setFormData(editingBook);
+      setTargetYear(editingBook.year || selectedYear);
+      setOpen(true);
+    }
+  }, [editingBook, selectedYear]);
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title.trim() || !formData.author.trim()) return;
-    
-    onAddBook(formData);
+  
+    if(editingBook) {
+      onBookUpdate(editingBook.id, formData);
+    } else {
+      onAddBook(formData, targetYear);
+    }
+
     setFormData(initialFormData);
+    setTargetYear(selectedYear);
     setOpen(false);
   };
 
@@ -47,21 +65,43 @@ export function AddBookForm({ onAddBook }: AddBookFormProps) {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleOpenChange = (open: boolean) => {
+    setOpen(open);
+    if (open) {
+      setTargetYear(selectedYear);
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button className="gap-2 gradient-warm text-primary-foreground shadow-book hover:shadow-hover transition-all duration-300">
           <Plus className="w-5 h-5" />
           Add Book
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[80vh] md:max-h-[90vh] overflow-y-auto scrollbar-none">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display text-xl">
             <BookOpen className="w-5 h-5 text-primary" />
             Add a New Book
           </DialogTitle>
         </DialogHeader>
+        <div>
+          <Label htmlFor="year">Year</Label>
+          <Select value={targetYear.toString()} onValueChange={(value) => setTargetYear(Number(value))}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {availableYears.map((year) => (
+                <SelectItem key={year} value={year.toString()}>
+                  {year}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           <div className="space-y-2">
             <Label htmlFor="title">Title *</Label>
@@ -143,7 +183,7 @@ export function AddBookForm({ onAddBook }: AddBookFormProps) {
               Cancel
             </Button>
             <Button type="submit" className="flex-1 gradient-warm text-primary-foreground">
-              Add Book
+              {editingBook ? 'Update Book' : 'Add Book'}
             </Button>
           </div>
         </form>

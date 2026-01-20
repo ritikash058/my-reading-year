@@ -1,5 +1,5 @@
 export interface Book {
-  id: string;
+  id?: string;
   title: string;
   author: string;
   imageUrl: string;
@@ -7,7 +7,6 @@ export interface Book {
   review: string;
   rating: number;
   year: number;
-  dateAdded: string;
 }
 
 export interface BookFormData {
