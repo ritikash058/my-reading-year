@@ -1,12 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Book, BookFormData } from '@/types/book';
-import { createBook, deleteBookById, getBooksByYear, updateBooksById } from '@/api/service';
+import { createBook, deleteBookById, getBooksByYear, searchAllBooks, updateBooksById } from '@/api/service';
 import { toast } from 'sonner';
 
 export function useBooks() {
   const [books, setBooks] = useState<Book[]>([]);
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [searchResults, setSearchResults] = useState<Book[] | null>(null);
+  const [isSearching, setIsSearching] = useState<boolean>(false);
 
   
   const fetchBooks = useCallback(async (year: number) => {
@@ -81,6 +83,25 @@ export function useBooks() {
     return years.sort((a, b) => b - a);
   }, [books]);
 
+  const searchBooks = useCallback(async (query: string) => {
+    if (!query.trim()) {
+      setSearchResults(null);
+      return;
+    }
+
+    setIsSearching(true);
+    try {
+      const { data, error } = await searchAllBooks(query);
+      if (error) throw error;
+      setSearchResults(data);
+    } catch (error) {
+      console.error('Search error:', error);
+      toast.error('Failed to search books');
+    } finally {
+      setIsSearching(false);
+    }
+  }, []);
+
   return {
     books,
     isLoading,
@@ -90,5 +111,8 @@ export function useBooks() {
     deleteBook,
     updateBook,
     getAvailableYears,
+    searchBooks,
+    searchResults,
+    isSearching,
   };
 }

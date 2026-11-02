@@ -39,3 +39,18 @@ export const deleteBookById = async (id: string) => {
         .eq('id', id)
     return { data, error }
 }
+
+
+export const searchAllBooks = async (query: string) => {
+  const trimmed = query.trim();
+  if (!trimmed) return { data: [], error: null };
+
+  const { data, error } = await supabase
+    .from('books_record')
+    .select('*')
+    .or(`title.ilike.%${trimmed}%,author.ilike.%${trimmed}%`)
+    .order('year', { ascending: false });
+
+  return { data: data || [], error };
+};
+

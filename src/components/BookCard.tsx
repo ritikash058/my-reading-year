@@ -74,7 +74,7 @@ export function BookCard({ book, onDelete, onEdit }: BookCardProps) {
                 variant="ghost"
                 size="icon"
                 onClick={() => onEdit(book)}
-                className="absolute bottom-2 right-8 transition-opacity text-muted-foreground hover:text-destructive"
+                className="absolute bottom-2 right-10 transition-opacity text-muted-foreground hover:transform hover:scale-110"
               >
                 <Edit className="w-4 h-4" />
               </Button>
@@ -86,7 +86,7 @@ export function BookCard({ book, onDelete, onEdit }: BookCardProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="absolute bottom-2 right-2 transition-opacity text-muted-foreground hover:text-destructive"
+                className="absolute bottom-2 right-2 transition-opacity text-muted-foreground hover:transform hover:scale-110"
               >
                 <Trash2 className="w-4 h-4" />
               </Button>
