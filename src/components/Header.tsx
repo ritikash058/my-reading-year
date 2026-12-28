@@ -10,7 +10,7 @@ export function Header() {
           </div>
           <div>
             <h1 className="font-display text-xl font-bold text-foreground">
-              Reading Journal
+              Year in Pages
             </h1>
             <p className="text-xs text-muted-foreground">
               Track your literary journey

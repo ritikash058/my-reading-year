@@ -21,8 +21,8 @@ export default defineConfig(({ mode }) => ({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'robots.txt', 'pwa-192x192.png', 'pwa-512x512.png'],
       manifest: {
-        name: 'Reading Journal',
-        short_name: 'Books',
+        name: 'Year in Pages',
+        short_name: 'Year in Pages',
         description: 'Track your reading journey year by year',
         theme_color: '#c2630f',
         background_color: '#f7f5f2',
