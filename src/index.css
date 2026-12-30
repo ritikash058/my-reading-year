@@ -1,8 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap');
 
 /* Book Tracker Design System - Warm, Literary Aesthetic */
 
@@ -37,6 +38,17 @@
     --ring: 25 75% 47%;
 
     --radius: 0.75rem;
+
+    --shelf-wood: 27 36% 43%;
+    --shelf-edge: 26 39% 30%;
+    --shelf-back: 33 26% 85%;
+    --spine-ink: 43 55% 87%;
+    --spine-0: 155 25% 28%;
+    --spine-1: 8 34% 37%;
+    --spine-2: 213 25% 31%;
+    --spine-3: 35 48% 39%;
+    --spine-4: 281 18% 33%;
+    --spine-5: 31 27% 29%;
 
     /* Custom tokens for book tracker */
     --star-filled: 45 95% 55%;
@@ -156,4 +168,34 @@
   .shadow-hover {
     box-shadow: var(--shadow-hover);
   }
+}
+
+@layer components {
+  .shelf-cabinet { border-radius: 7px 7px 3px 3px; overflow: hidden; box-shadow: 0 15px 24px -17px hsl(var(--shelf-edge) / .6); }
+  .shelf-interior { padding: 26px 28px 0; background: linear-gradient(180deg, hsl(var(--shelf-edge) / .15), transparent 45%), repeating-linear-gradient(90deg, transparent 0 85px, hsl(var(--shelf-wood) / .04) 86px 87px), hsl(var(--shelf-back)); box-shadow: inset 0 5px 15px hsl(var(--shelf-edge) / .15), inset 10px 0 15px -14px hsl(var(--shelf-edge)); border: 7px solid hsl(var(--shelf-wood)); border-bottom: 0; }
+  .spine-row { display: flex; align-items: flex-end; gap: 5px; flex-wrap: wrap; min-height: 285px; padding-top: 14px; }
+  .book-spine { position: relative; flex: 0 0 var(--spine-width); height: var(--spine-height); display: flex; flex-direction: column; align-items: center; padding: 12px 8px; border-radius: 4px 7px 2px 2px; color: hsl(var(--spine-ink)); background: linear-gradient(90deg, hsl(var(--foreground) / .24), transparent 12%, hsl(var(--spine-ink) / .08) 20%, transparent 40%, hsl(var(--foreground) / .2) 94%), hsl(var(--spine-color)); box-shadow: inset -3px 0 3px hsl(var(--foreground) / .2), inset 1px 0 1px hsl(var(--spine-ink) / .4), 4px 0 5px hsl(var(--shelf-edge) / .2); transform-origin: bottom center; transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; animation: spine-arrive .55s both; animation-delay: var(--book-delay); cursor: pointer; }
+  .book-spine:hover, .book-spine:focus-visible { transform: translateY(-15px) rotate(-3deg); box-shadow: 7px 12px 14px hsl(var(--shelf-edge) / .25); z-index: 2; }
+  .book-spine:focus-visible { outline: 3px solid hsl(var(--primary)); outline-offset: 4px; }
+  .spine-tone-0 { --spine-color: var(--spine-0); } .spine-tone-1 { --spine-color: var(--spine-1); } .spine-tone-2 { --spine-color: var(--spine-2); } .spine-tone-3 { --spine-color: var(--spine-3); } .spine-tone-4 { --spine-color: var(--spine-4); } .spine-tone-5 { --spine-color: var(--spine-5); }
+  .spine-rule { width: 85%; height: 4px; flex-shrink: 0; border-top: 1px solid hsl(var(--spine-ink) / .5); border-bottom: 1px solid hsl(var(--spine-ink) / .3); }
+  .spine-title { writing-mode: vertical-rl; font-family: 'Playfair Display', serif; font-weight: 600; font-size: 15px; flex: 1; min-height: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 13px 0 8px; letter-spacing: .02em; }
+  .spine-author { width: 100%; font-size: 9px; line-height: 1.25; max-height: 33px; overflow: hidden; }
+  .spine-emblem { margin: 7px 0; opacity: .65; }
+  .shelf-plank { height: 28px; background: repeating-linear-gradient(2deg, transparent 0 5px, hsl(var(--shelf-edge) / .14) 6px 7px), linear-gradient(hsl(var(--shelf-wood)), hsl(var(--shelf-edge))); border-top: 4px solid hsl(var(--shelf-wood)); display: flex; align-items: center; justify-content: center; }
+  .shelf-label { font-size: 8px; letter-spacing: .2em; color: hsl(var(--spine-ink)); background: hsl(var(--shelf-edge) / .5); border: 1px solid hsl(var(--spine-ink) / .22); border-radius: 2px; padding: 2px 13px; }
+  .empty-shelf { width: 100%; min-height: 270px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: hsl(var(--shelf-edge)); }
+  .shelf-bookend { margin-left: auto; color: hsl(var(--spine-0)); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 12px 0; }
+  .shelf-bookend span { width: 40px; height: 32px; background: hsl(var(--shelf-wood)); border-radius: 3px 3px 10px 10px; }
+  .open-book-dialog { perspective: 1200px; background: hsl(var(--paper)); box-shadow: 0 25px 90px hsl(var(--foreground) / .35); border-radius: 8px; }
+  .open-book { display: grid; grid-template-columns: .9fr 1.1fr; max-height: 85dvh; overflow-y: auto; animation: book-unfold .65s cubic-bezier(.2,.8,.2,1); transform-origin: left center; }
+  .book-left-page { display: flex; flex-direction: column; align-items: center; padding: 40px 30px; background: linear-gradient(90deg, hsl(var(--paper)), hsl(var(--secondary)) 96%, hsl(var(--border))); border-right: 1px solid hsl(var(--border)); }
+  .detail-cover { margin-top: 25px; min-height: 270px; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; padding: 20px; background: hsl(var(--spine-0)); color: hsl(var(--spine-ink)); border-radius: 3px 7px 7px 3px; box-shadow: inset 5px 0 5px hsl(var(--foreground) / .2), 7px 8px 0 -3px hsl(var(--border)), 8px 12px 20px hsl(var(--foreground) / .16); }
+  .detail-cover img { max-height: 225px; max-width: 100%; object-fit: contain; }
+  .book-right-page { position: relative; padding: 40px 32px 55px; background: linear-gradient(90deg, hsl(var(--border) / .55), hsl(var(--paper)) 7%); }
+  .page-number { position: absolute; bottom: 18px; right: 30px; font-size: 10px; color: hsl(var(--muted-foreground)); }
+  @keyframes spine-arrive { from { opacity: 0; translate: 0 -18px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes book-unfold { from { opacity: 0; transform: rotateY(-35deg) scale(.92); } to { opacity: 1; transform: rotateY(0) scale(1); } }
+  @media (max-width: 640px) { .shelf-interior { padding: 20px 14px 0; border-width: 5px; } .spine-row { gap: 4px; row-gap: 20px; } .shelf-bookend { display: none; } .book-spine { flex-basis: 54px; } .open-book { grid-template-columns: 1fr; } .book-left-page { padding: 25px; border-right: 0; border-bottom: 1px solid hsl(var(--border)); } .detail-cover { min-height: 150px; max-width: 190px; margin-top: 15px; } .detail-cover img { max-height: 140px; } .book-left-page > p { display: none; } .book-right-page { padding: 30px 25px 50px; } }
+  @media (prefers-reduced-motion: reduce) { .book-spine, .open-book { animation: none; transition: none; } .book-spine:hover { transform: none; } }
 }

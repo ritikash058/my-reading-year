@@ -27,6 +27,7 @@ interface AddBookFormProps {
   selectedYear: number;
   availableYears: number[];
   editingBook: Book | null;
+  onEditingComplete?: () => void;
 }
 
 const initialFormData: BookFormData = {
@@ -38,7 +39,7 @@ const initialFormData: BookFormData = {
   rating: 0,
 };
 
-export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYears, editingBook }: AddBookFormProps) {
+export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYears, editingBook, onEditingComplete }: AddBookFormProps) {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState<BookFormData>(initialFormData);
   const [targetYear, setTargetYear] = useState<number>(selectedYear);
@@ -54,14 +55,14 @@ export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYe
     if (!formData.title.trim() || !formData.author.trim()) return;
   
     if(editingBook) {
-      onBookUpdate(editingBook.id, formData);
+      await onBookUpdate(editingBook.id, formData);
     } else {
-      onAddBook(formData, targetYear);
+      await onAddBook(formData, targetYear);
     }
 
     setFormData(initialFormData);
     setTargetYear(selectedYear);
-    setTargetYear(selectedYear);
+    onEditingComplete?.();
     setOpen(false);
   };
 
@@ -74,9 +75,11 @@ export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYe
 
   const handleOpenChange = (open: boolean) => {
     setOpen(open);
-    if (open) {
+    if (open && !editingBook) {
+      setFormData(initialFormData);
       setTargetYear(selectedYear);
     }
+    if (!open) onEditingComplete?.();
   };
 
   return (
@@ -91,7 +94,7 @@ export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYe
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display text-xl">
             <BookOpen className="w-5 h-5 text-primary" />
-            Add a New Book
+            {editingBook ? 'Edit Book' : 'Add a New Book'}
           </DialogTitle>
         </DialogHeader>
         <div>
@@ -185,7 +188,7 @@ export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYe
               type="button"
               variant="outline"
               className="flex-1"
-              onClick={() => setOpen(false)}
+              onClick={() => handleOpenChange(false)}
             >
               Cancel
             </Button>
