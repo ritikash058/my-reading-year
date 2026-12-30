@@ -70,6 +70,17 @@
   font-weight: 600;
 }
 
+.front-lights {
+  align-self: center;
+  width: min(100%, 420px);
+  margin-bottom: clamp(18px, 4.5vh, 48px);
+  overflow: visible;
+}
+/* Too short for the lights and the title both. */
+@media (max-height: 640px) {
+  .front-lights { display: none; }
+}
+
 /* Shared by the hallway and the rooms. */
 .tagline {
   display: flex;
@@ -296,6 +307,20 @@
 /* Out of the way of someone heading for a door. */
 .hall-world[data-move='door'] .hall-prop { opacity: 0; }
 .hall-lamp { top: 0; }
+
+/* Fixed to the walls in the gaps between doors, but turned to face the viewer
+   so that the globes stay round. */
+.wall-globe {
+  top: 9%;
+  width: 13cqw;
+  --along: calc(var(--door-from) + var(--gap) * var(--door-step) - (var(--door-step) - var(--door-w)) / 2);
+}
+.wall-globe-right { transform: translate3d(calc(50cqw - 100%), 0, calc(var(--along) * -1)); }
+.wall-globe-left { transform: translate3d(-50cqw, 0, calc(var(--along) * -1)) scaleX(-1); }
+/* On wide screens the left wall is seen edge-on, where more than one would pile up. */
+@media (min-width: 768px) {
+  .wall-globe-left:not([data-gap='0']) { display: none; }
+}
 .hall-floor-prop { bottom: 0; }
 
 .door-gap {
@@ -637,6 +662,7 @@
     box-shadow: 0 8px 20px rgb(8 24 30 / 0.45);
   }
   .hall-front[data-move='door'] { transform: translateY(-103%); }
+  .front-lights { display: none; }
   .front-brand { position: static; margin-bottom: 4px; }
   .tagline { margin-bottom: 6px; font-size: 0.6875rem; letter-spacing: 0.18em; }
   .front-lede { display: none; }

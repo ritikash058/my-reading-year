@@ -1,5 +1,6 @@
 import { AddBookForm } from '@/components/AddBookForm';
 import { Hallway } from '@/components/Hallway';
+import { WallLights } from '@/components/HallwayDecor';
 import { LibraryRoom } from '@/components/LibraryRoom';
 import { SearchBar } from '@/components/SearchBar';
 import { Bookshelf } from '@/components/Bookshelf';
@@ -86,6 +87,7 @@ const Index = () => {
     return <main>
       <Hallway books={allBooks} years={years} returnedFrom={lastRoom.current} onEnter={goTo} instead={instead} frontWall={<>
         <p className="front-brand">Year in Pages</p>
+        <WallLights />
         {tagline}
         <h1 className="front-title">Your little library.</h1>
         <p className="front-lede">A quiet corner for every story you’ve read.</p>

@@ -1,9 +1,9 @@
-import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
+import { CSSProperties, Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { spineTone } from '@/lib/spineTone';
 import { Book } from '@/types/book';
-import { EndWindow, LeafyPlant, PendantLamp, RoundTree, Staircase, WallPicture } from './HallwayDecor';
+import { EndWindow, GlobePendant, LeafyPlant, RoundTree, Staircase, WallGlobe, WallPicture } from './HallwayDecor';
 import '@/styles/hallway.css';
 
 const GLIMPSE_ROWS = 3;
@@ -136,9 +136,16 @@ export function Hallway({ frontWall, instead, books, years, returnedFrom, onEnte
                 })}
               </div>
               <div className="hall-props">
-                <PendantLamp x={0} z={0.9} width={13} />
-                <PendantLamp x={0} z={0.45} width={13} />
-                <PendantLamp x={0} z={0.08} width={13} />
+                <GlobePendant x={0} z={0.9} width={11} />
+                <GlobePendant x={0} z={0.45} width={11} />
+                <GlobePendant x={0} z={0.08} width={11} />
+                {/* Farthest first, so nearer globes are painted over them. */}
+                {Array.from({ length: perHall }, (_, i) => perHall - 1 - i).map((gap) => (
+                  <Fragment key={gap}>
+                    <WallGlobe side="left" gap={gap} />
+                    <WallGlobe side="right" gap={gap} />
+                  </Fragment>
+                ))}
                 <LeafyPlant x={-39} z={0.94} width={18} />
                 <RoundTree x={39} z={0.94} width={17} />
               </div>

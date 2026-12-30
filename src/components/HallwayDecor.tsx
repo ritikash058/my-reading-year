@@ -13,14 +13,67 @@ interface PropPosition {
   width: number;
 }
 
-export function PendantLamp({ x, z, width }: PropPosition) {
+const BRASS = '#c9a04e';
+const BRASS_DARK = '#8a6526';
+
+/** A lit globe of solid white glass, hanging from a brass cap. */
+function Globe({ x, y, r }: { x: number; y: number; r: number }) {
   return (
-    <svg className="hall-prop hall-lamp" style={at(x, z, width)} viewBox="0 28 120 92" aria-hidden="true">
-      <path d="M60 0v62" stroke="#1b1a24" strokeWidth="4" />
-      <ellipse cx="60" cy="104" rx="50" ry="14" fill="#fff0b8" />
-      <path d="M10 104a50 46 0 0 1 100 0z" fill="#f2a02c" />
-      <path d="M72 60a50 46 0 0 1 38 44H76c4-16 3-31-4-44z" fill="#8d3a1c" />
-      <path d="M48 60h24v-8H48z" fill="#1b1a24" />
+    <g transform={`translate(${x} ${y}) scale(${r / 20})`}>
+      <circle r="34" fill="#ffe9a8" opacity="0.16" />
+      <circle r="27" fill="#ffe9a8" opacity="0.24" />
+      <circle r="20" fill="#fffdf5" />
+      {/* A soft shaded edge, so it reads as a ball and shows on the pale ceiling. */}
+      <path d="M13.8-14.5A20 20 0 1 1-14.5 13.8 24 24 0 0 0 13.8-14.5z" fill="#f6dfa6" />
+      <path d="M-5.5-23h11v5.4h-11z" fill={BRASS} />
+      <path d="M1.5-23h4v5.4h-4z" fill={BRASS_DARK} />
+    </g>
+  );
+}
+
+/** A single globe on a cord from the ceiling. */
+export function GlobePendant({ x, z, width }: PropPosition) {
+  return (
+    <svg className="hall-prop hall-lamp" style={at(x, z, width)} viewBox="0 0 80 104" aria-hidden="true">
+      <path d="M40 0v38" stroke={BRASS_DARK} strokeWidth="2.6" />
+      <Globe x={40} y={63} r={23} />
+    </svg>
+  );
+}
+
+/**
+ * A globe on a brass arm, fixed to a corridor wall and facing the viewer.
+ * `gap` counts the spaces around the doors: 0 is just before the first one.
+ */
+export function WallGlobe({ side, gap }: { side: 'left' | 'right'; gap: number }) {
+  return (
+    <svg className={`hall-prop wall-globe wall-globe-${side}`} data-gap={gap} style={{ '--gap': gap } as CSSProperties} viewBox="0 0 90 100" aria-hidden="true">
+      <rect x="82" y="10" width="8" height="38" rx="3" fill={BRASS_DARK} />
+      <path d="M84 28H58a16 16 0 0 0-16 16" fill="none" stroke={BRASS} strokeWidth="4.5" />
+      <Globe x={42} y={68} r={20} />
+    </svg>
+  );
+}
+
+const FRONT_BULBS = [
+  { x: 190, y: 62, r: 21 },
+  { x: 275, y: 122, r: 24 },
+  { x: 360, y: 84, r: 21 },
+];
+
+/**
+ * Single globes above the title, on the wall that faces the viewer. Their cords
+ * run far past the top, where the hallway cuts them off at the ceiling.
+ */
+export function WallLights() {
+  return (
+    <svg className="front-lights" viewBox="0 0 400 165" aria-hidden="true">
+      {FRONT_BULBS.map(({ x, y, r }) => (
+        <g key={x}>
+          <path d={`M${x} ${y - r}V-2000`} stroke={BRASS} strokeWidth="2" />
+          <Globe x={x} y={y} r={r} />
+        </g>
+      ))}
     </svg>
   );
 }
