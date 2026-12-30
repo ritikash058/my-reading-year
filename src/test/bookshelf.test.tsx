@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { BookDetails } from '@/components/BookDetails';
@@ -27,6 +27,20 @@ describe('Bookshelf', () => {
     expect(onOpen).toHaveBeenCalledWith(books[1]);
     fireEvent.keyDown(spine, { key: 'Delete' });
     expect(onTrash).toHaveBeenCalledWith(books[1]);
+  });
+});
+
+describe('Ticket', () => {
+  it('shows the hovered book, and goes away on leaving or picking it up', async () => {
+    const { container } = render(<Bookshelf books={books} selectedYear={2025} onOpen={vi.fn()} onDragStart={vi.fn()} onTrash={vi.fn()} />);
+    const spine = container.querySelector('.book-spine');
+    const ticket = () => document.querySelector('.ticket');
+    // jsdom has no PointerEvent, so tabbing to the spine stands in for the mouse.
+    fireEvent.keyUp(spine, { key: 'Tab' });
+    await waitFor(() => expect(ticket()).toHaveTextContent('Dune'));
+    expect(ticket()).toHaveTextContent('Some Author');
+    fireEvent.pointerDown(spine);
+    expect(ticket()).toBeNull();
   });
 });
 
