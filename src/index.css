@@ -39,6 +39,13 @@
 
     --radius: 0.75rem;
 
+    --room-wall: 42 56% 86%;
+    --room-stripe: 39 43% 80%;
+    --room-floor: 25 44% 65%;
+    --room-sky: 204 46% 75%;
+    --room-cloud: 45 55% 96%;
+    --room-leaf: 146 32% 32%;
+    --room-lamp: 42 73% 73%;
     --shelf-wood: 27 36% 43%;
     --shelf-edge: 26 39% 30%;
     --shelf-back: 33 26% 85%;
@@ -198,4 +205,49 @@
   @keyframes book-unfold { from { opacity: 0; transform: rotateY(-35deg) scale(.92); } to { opacity: 1; transform: rotateY(0) scale(1); } }
   @media (max-width: 640px) { .shelf-interior { padding: 20px 14px 0; border-width: 5px; } .spine-row { gap: 4px; row-gap: 20px; } .shelf-bookend { display: none; } .book-spine { flex-basis: 54px; } .open-book { grid-template-columns: 1fr; } .book-left-page { padding: 25px; border-right: 0; border-bottom: 1px solid hsl(var(--border)); } .detail-cover { min-height: 150px; max-width: 190px; margin-top: 15px; } .detail-cover img { max-height: 140px; } .book-left-page > p { display: none; } .book-right-page { padding: 30px 25px 50px; } }
   @media (prefers-reduced-motion: reduce) { .book-spine, .open-book { animation: none; transition: none; } .book-spine:hover { transform: none; } }
+}
+
+@layer components {
+  .library-room { position: relative; isolation: isolate; min-height: 650px; padding: 65px 0 105px; border-radius: 24px; overflow: hidden; background: hsl(var(--room-wall)); box-shadow: inset 0 0 45px hsl(var(--shelf-wood) / .1); }
+  .room-wall { position: absolute; z-index: -2; inset: 0; background: repeating-linear-gradient(90deg, hsl(var(--room-wall)) 0 38px, hsl(var(--room-stripe) / .38) 38px 76px); }
+  .room-wall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(125deg, hsl(var(--room-cloud) / .35), transparent 55%); pointer-events: none; }
+  .room-window { position: absolute; top: 75px; width: 138px; height: 210px; border: 9px solid hsl(var(--shelf-wood)); border-radius: 70px 70px 2px 2px; box-shadow: 4px 5px 0 hsl(var(--shelf-edge) / .14), inset 0 0 0 3px hsl(var(--room-cloud)); }
+  .window-left { left: 4%; } .window-right { right: 4%; }
+  .window-sky { position: absolute; inset: 3px; overflow: hidden; border-radius: 60px 60px 0 0; background: linear-gradient(hsl(var(--room-sky)), hsl(var(--room-cloud))); }
+  .window-cross { position: absolute; left: calc(50% - 3px); top: 0; width: 6px; height: 100%; background: hsl(var(--shelf-wood)); }
+  .window-cross::after { content: ''; position: absolute; top: 49%; left: -65px; width: 135px; height: 6px; background: hsl(var(--shelf-wood)); }
+  .window-cloud { position: absolute; top: 34px; left: 14px; width: 55px; height: 17px; border-radius: 50px; background: hsl(var(--room-cloud) / .9); box-shadow: 25px 36px 0 -2px hsl(var(--room-cloud) / .8); }
+  .window-hills { position: absolute; bottom: -40px; left: -20px; width: 125px; height: 100px; border-radius: 50%; background: hsl(var(--room-leaf) / .35); box-shadow: 65px -20px 0 hsl(var(--room-leaf) / .23); }
+  .window-sill { position: absolute; left: -15px; right: -15px; bottom: -15px; height: 12px; background: hsl(var(--shelf-wood)); border-bottom: 3px solid hsl(var(--shelf-edge)); border-radius: 2px; }
+  .wall-picture { position: absolute; left: 8%; top: 325px; width: 66px; height: 78px; border: 6px solid hsl(var(--shelf-wood)); padding: 5px; background: hsl(var(--paper)); transform: rotate(-4deg); box-shadow: 3px 4px 0 hsl(var(--shelf-edge) / .12); }
+  .wall-picture span { display: block; height: 100%; background: linear-gradient(145deg, hsl(var(--room-sky)) 40%, hsl(var(--room-lamp)) 41% 65%, hsl(var(--room-leaf) / .6) 66%); }
+  .room-bookcase { position: relative; width: 58%; margin: 0 auto; border: 15px solid hsl(var(--shelf-wood)); border-top-width: 20px; border-bottom-width: 20px; background: hsl(var(--shelf-edge)); box-shadow: 12px 15px 0 hsl(var(--shelf-edge) / .16), inset 4px 0 10px hsl(var(--foreground) / .2); }
+  .room-shelves { display: flex; flex-direction: column; }
+  .room-shelves .year-shelf { position: relative; }
+  .room-shelves .year-shelf-heading { position: absolute; top: 13px; left: 20px; right: 20px; z-index: 1; display: flex; justify-content: space-between; align-items: center; color: hsl(var(--spine-ink)); }
+  .shelf-heading-note { font-size: 8px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
+  .room-shelves .shelf-cabinet { border-radius: 0; box-shadow: none; }
+  .room-shelves .shelf-interior { border: 0; padding: 38px 20px 0; background: linear-gradient(180deg, hsl(var(--foreground) / .2), transparent), hsl(var(--shelf-edge)); box-shadow: inset 3px 5px 12px hsl(var(--foreground) / .2); }
+  .room-shelves .spine-row { min-height: 270px; }
+  .room-shelves .empty-shelf { min-height: 230px; color: hsl(var(--spine-ink) / .75); }
+  .room-shelves .empty-shelf p { max-width: 220px; text-align: center; }
+  .room-shelves .shelf-plank { height: 25px; }
+  .room-shelves .shelf-label { font-size: 7px; }
+  .room-shelves .shelf-bookend { color: hsl(var(--room-leaf)); }
+  .room-shelves .shelf-bookend span { background: hsl(var(--room-floor)); }
+  .bookcase-feet { position: absolute; left: 0; right: 0; bottom: -42px; display: flex; justify-content: space-between; padding: 0 12px; }
+  .bookcase-feet span { width: 25px; height: 23px; background: hsl(var(--shelf-edge)); }
+  .room-floor { position: absolute; bottom: 0; height: 135px; left: 0; right: 0; z-index: -1; border-top: 12px solid hsl(var(--shelf-wood) / .6); background: repeating-linear-gradient(8deg, transparent 0 38px, hsl(var(--shelf-wood) / .13) 39px 40px), hsl(var(--room-floor)); }
+  .room-rug { width: 75%; height: 65px; border-radius: 50%; margin: 35px auto 0; background: hsl(var(--room-lamp) / .28); border: 4px double hsl(var(--shelf-edge) / .2); }
+  .room-lamp { position: absolute; right: 7%; bottom: 94px; width: 100px; height: 300px; z-index: 1; }
+  .lamp-shade { position: absolute; top: 0; width: 100px; height: 75px; background: linear-gradient(110deg, hsl(var(--room-lamp)), hsl(var(--room-cloud))); clip-path: polygon(17% 0, 83% 0, 100% 100%, 0 100%); border-radius: 8px; z-index: 2; }
+  .lamp-stem { width: 7px; position: absolute; left: 47px; top: 65px; bottom: 8px; background: hsl(var(--shelf-wood)); }
+  .lamp-base { position: absolute; bottom: 0; left: 15px; width: 70px; height: 9px; border-radius: 50% 50% 3px 3px; background: hsl(var(--shelf-edge)); }
+  .room-plant { position: absolute; left: 7%; bottom: 90px; width: 100px; height: 185px; z-index: 1; }
+  .plant-pot { position: absolute; bottom: 0; left: 16px; width: 70px; height: 65px; background: linear-gradient(100deg, hsl(var(--shelf-wood)), hsl(var(--room-floor))); border-radius: 5px 5px 24px 24px; border-top: 8px solid hsl(var(--shelf-wood)); }
+  .plant-stem { position: absolute; left: 49px; bottom: 55px; width: 4px; height: 115px; background: hsl(var(--room-leaf)); }
+  .room-plant i { position: absolute; width: 42px; height: 24px; border-radius: 0 75% 0 75%; background: hsl(var(--room-leaf)); left: 10px; top: 20px; transform: rotate(25deg); }
+  .room-plant i:nth-of-type(2) { left: 50px; top: 42px; transform: rotate(-65deg); } .room-plant i:nth-of-type(3) { top: 65px; } .room-plant i:nth-of-type(4) { top: 83px; left: 50px; transform: rotate(-65deg); } .room-plant i:nth-of-type(5) { top: 0; left: 31px; transform: rotate(65deg); }
+  @media (max-width: 900px) { .room-window { width: 100px; height: 170px; } .window-left { left: 3%; } .window-right { right: 3%; } .room-lamp { right: 3%; transform: scale(.8); transform-origin: bottom center; } .room-plant { left: 3%; transform: scale(.8); transform-origin: bottom center; } .room-bookcase { width: 62%; } .wall-picture { left: 5%; } }
+  @media (max-width: 640px) { .library-room { padding: 185px 0 80px; min-height: 650px; border-radius: 16px; } .room-bookcase { width: 88%; border-width: 10px; border-top-width: 14px; } .room-window { top: 25px; width: 82px; height: 120px; border-width: 6px; } .window-left { left: 10%; } .window-right { right: 10%; } .window-cross::after { left: -38px; width: 78px; } .wall-picture, .room-lamp, .room-plant { display: none; } .room-shelves .shelf-interior { padding: 40px 12px 0; } .room-shelves .year-shelf-heading { left: 14px; right: 14px; } .shelf-heading-note { font-size: 7px; } .room-floor { height: 100px; } .room-rug { width: 92%; height: 40px; margin-top: 25px; } .room-shelves .book-spine { flex-basis: 48px; } }
 }

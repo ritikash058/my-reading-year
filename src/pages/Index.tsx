@@ -1,7 +1,7 @@
 import { Header } from '@/components/Header';
 import { YearSelector } from '@/components/YearSelector';
 import { AddBookForm } from '@/components/AddBookForm';
-import { StatsBar } from '@/components/StatsBar';
+import { LibraryRoom } from '@/components/LibraryRoom';
 import { SearchBar } from '@/components/SearchBar';
 import { Bookshelf } from '@/components/Bookshelf';
 import { BookDetails } from '@/components/BookDetails';
@@ -33,20 +33,19 @@ const Index = () => {
 
   return <div className="min-h-screen bg-background">
     <Header />
-    <main className="container max-w-5xl mx-auto px-4 sm:px-8 pt-10 pb-16">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8">
-        <div><p className="text-[10px] uppercase tracking-[0.25em] text-primary mb-3 flex items-center gap-2"><Library size={13} /> A life between the pages</p><h2 className="font-display text-4xl sm:text-5xl tracking-tight">Your little library.</h2><p className="text-muted-foreground text-sm mt-3">Stories you’ve lived. Worlds you’ve visited. All on your shelf.</p></div>
+    <main className="container max-w-6xl mx-auto px-4 sm:px-8 pt-7 pb-10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+        <div><p className="text-[10px] uppercase tracking-[0.25em] text-primary mb-3 flex items-center gap-2"><Library size={13} /> A life between the pages</p><h2 className="font-display text-3xl sm:text-4xl tracking-tight">Your little library.</h2><p className="text-muted-foreground text-sm mt-3">A quiet corner for every story you’ve read.</p></div>
         <AddBookForm onAddBook={async (book, year) => { await addBook(book, year); await library.refetch(); }} onBookUpdate={async (id, book) => { await updateBook(id, book); await library.refetch(); }} selectedYear={selectedYear} availableYears={years} editingBook={editingBook} onEditingComplete={() => setEditingBook(null)} />
       </div>
-      <StatsBar books={allYears ? allBooks : allBooks.filter(b => b.year === selectedYear)} year={selectedYear} />
-      <div className="flex flex-col sm:flex-row gap-3 my-7">
+      <div className="flex flex-col sm:flex-row gap-3 my-5">
         <div className="flex-1"><SearchBar value={searchQuery} onChange={handleSearch} placeholder="Search all books by title or author..." /></div>
         <div className="flex gap-2"><Button variant={allYears ? 'secondary' : 'outline'} aria-pressed={allYears} onClick={() => setAllYears(true)}>All years</Button><YearSelector selectedYear={selectedYear} years={years} onYearChange={year => { setSelectedYear(year); setAllYears(false); }} /></div>
       </div>
       {!isBookServiceConfigured && <p role="status" className="mb-6 rounded-lg border border-border bg-secondary/60 px-4 py-3 text-sm text-muted-foreground">Your shelves are ready. Connect your existing book records to display and save your books.</p>}
       {library.isError && <div role="alert" className="mb-5 text-sm text-destructive">Your books couldn’t be loaded. <Button variant="outline" onClick={() => library.refetch()}>Try again</Button></div>}
       {isSearchActive && <p className="text-xs text-muted-foreground mb-5" role="status">{isSearching ? 'Searching all records...' : `Found ${displayedBooks.length} books across all years`}</p>}
-      {library.isLoading ? <div className="py-20 flex justify-center" role="status" aria-label="Loading shelves"><Loader2 className="animate-spin text-primary" /></div> : isSearchActive && !isSearching && !displayedBooks.length ? <p className="py-16 text-center text-muted-foreground">No books found matching “{searchQuery}”.</p> : <Bookshelf books={displayedBooks} selectedYear={selectedYear} onOpen={setReadingBook} />}
+      {library.isLoading ? <div className="py-20 flex justify-center" role="status" aria-label="Loading shelves"><Loader2 className="animate-spin text-primary" /></div> : isSearchActive && !isSearching && !displayedBooks.length ? <p className="py-16 text-center text-muted-foreground">No books found matching “{searchQuery}”.</p> : <LibraryRoom><Bookshelf books={displayedBooks} selectedYear={selectedYear} onOpen={setReadingBook} /></LibraryRoom>}
       <BookDetails book={readingBook} onClose={() => setReadingBook(null)} onEdit={book => { setReadingBook(null); setEditingBook(book); }} onDelete={async id => { await deleteBook(id); await library.refetch(); }} />
     </main>
   </div>;

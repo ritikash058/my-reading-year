@@ -1,6 +1,6 @@
 import { CSSProperties } from 'react';
 import { Book } from '@/types/book';
-import { BookOpen, Leaf, Sparkles } from 'lucide-react';
+import { BookOpen, Leaf } from 'lucide-react';
 
 export function groupBooksByYear(books: Book[]) {
   const groups = new Map<number, Book[]>();
@@ -19,12 +19,12 @@ interface BookshelfProps {
 export function Bookshelf({ books, selectedYear, onOpen }: BookshelfProps) {
   const groups = groupBooksByYear(books);
   const shelves = groups.length ? groups : [[selectedYear, []] as [number, Book[]]];
-  return <div className="space-y-9">
+  return <div className="room-shelves">
     {shelves.map(([year, yearBooks]) => (
       <section key={year} aria-label={`${year} bookshelf`} className="year-shelf">
-        <div className="flex items-center justify-between mb-3 px-1">
-          <div className="flex items-center gap-3"><h2 className="font-display text-2xl">{year}</h2><span className="text-xs text-muted-foreground">{yearBooks.length} {yearBooks.length === 1 ? 'book' : 'books'}</span></div>
-          <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">A chapter of your life</span>
+        <div className="year-shelf-heading">
+          <h2 className="font-display text-base">{year}</h2>
+          <span className="shelf-heading-note">A chapter of your life</span>
         </div>
         <div className="shelf-cabinet">
           <div className="shelf-interior">
@@ -47,6 +47,6 @@ export function Bookshelf({ books, selectedYear, onOpen }: BookshelfProps) {
         </div>
       </section>
     ))}
-    <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground pt-2"><Sparkles className="w-3.5 h-3.5" /> Every spine holds a story. Tap one to step inside.</p>
+
   </div>;
 }
