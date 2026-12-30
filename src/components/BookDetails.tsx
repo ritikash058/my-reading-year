@@ -1,33 +1,15 @@
-import { useState } from 'react';
-import { BookOpen, MapPin, Pencil } from 'lucide-react';
+import { MapPin, Pencil } from 'lucide-react';
 import { Book } from '@/types/book';
 import { spineTone } from '@/lib/spineTone';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { StarRating } from './StarRating';
+import { TapedCover } from './TapedCover';
 import '@/styles/open-book.css';
 
 interface BookDetailsProps {
   book: Book | null;
   onClose: () => void;
   onEdit: (book: Book) => void;
-}
-
-/** The cover, taped to the page like a photo in a scrapbook. */
-function TapedCover({ book }: { book: Book }) {
-  const [failed, setFailed] = useState(false);
-  return (
-    <div className="taped-cover">
-      {book.imageUrl && !failed ? (
-        <img src={book.imageUrl} alt={`Cover of ${book.title}`} onError={() => setFailed(true)} />
-      ) : (
-        <div className="taped-cover-plain" aria-hidden="true">
-          <span className="font-display">{book.title}</span>
-          <BookOpen strokeWidth={1} />
-          <span>{book.author}</span>
-        </div>
-      )}
-    </div>
-  );
 }
 
 export function BookDetails({ book, onClose, onEdit }: BookDetailsProps) {

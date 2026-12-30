@@ -3,13 +3,9 @@ import { Book, BookFormData } from '@/types/book';
 import { cn } from '@/lib/utils';
 import { StarRating } from './StarRating';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
@@ -20,7 +16,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Plus, BookOpen } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { spineTone } from '@/lib/spineTone';
+import { TapedCover } from './TapedCover';
+import '@/styles/open-book.css';
 
 interface AddBookFormProps {
   onAddBook: (book: BookFormData, year: number) => void;
@@ -53,6 +52,15 @@ export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYe
       setOpen(true);
     }
   }, [editingBook, selectedYear]);
+
+  // The preview waits for a pause in typing, or it would request every half-written link.
+  const [previewUrl, setPreviewUrl] = useState('');
+  useEffect(() => {
+    const url = formData.imageUrl ?? '';
+    const isTyped = url !== '' && url !== editingBook?.imageUrl;
+    const timer = setTimeout(() => setPreviewUrl(url), isTyped ? 600 : 0);
+    return () => clearTimeout(timer);
+  }, [formData.imageUrl, editingBook]);
 
   const closeForm = () => {
     setOpen(false);
@@ -101,111 +109,81 @@ export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYe
           {label}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md max-h-[80vh] md:max-h-[90vh] overflow-y-auto scrollbar-none">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 font-display text-xl">
-            <BookOpen className="w-5 h-5 text-primary" />
-            {editingBook ? 'Edit Book' : 'Add a New Book'}
-          </DialogTitle>
-        </DialogHeader>
-        <div>
-          <Label htmlFor="year">Year</Label>
-          <Select value={targetYear.toString()} onValueChange={(value) => setTargetYear(Number(value))}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {availableYears.map((year) => (
-                <SelectItem key={year} value={year.toString()}>
-                  {year}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-          <div className="space-y-2">
-            <Label htmlFor="title">Title *</Label>
-            <Input
-              id="title"
-              name="title"
-              placeholder="The Great Gatsby"
-              value={formData.title}
-              onChange={handleChange}
-              required
-            />
+      <DialogContent
+        aria-describedby={undefined}
+        onOpenAutoFocus={(e) => {
+          // By default the title is focused and selected, so one stray key while editing would erase it.
+          e.preventDefault();
+          const dialog = e.currentTarget as HTMLElement;
+          (editingBook ? dialog : dialog.querySelector<HTMLElement>('#title')).focus();
+        }}
+        className="open-book-dialog max-w-4xl w-[calc(100%-1.5rem)] p-0 gap-0 border-0">
+        <form onSubmit={handleSubmit} className={`open-book ${editingBook ? spineTone(editingBook) : 'spine-tone-0'}`}>
+          {/* A live preview; every field is on the right page, which is all a phone shows. */}
+          <div className="book-leaf" aria-hidden="true">
+            <div className="leaf-page paper">
+              <TapedCover book={{ imageUrl: previewUrl, title: formData.title || 'Your next book', author: formData.author || 'Its author' }} />
+              <p className="read-stamp"><span>Read in</span>{targetYear}</p>
+            </div>
+            <div className="leaf-cover">
+              <span className="font-display">{editingBook ? editingBook.title : 'A new chapter'}</span>
+              <span>{editingBook ? editingBook.author : 'Year in Pages'}</span>
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="author">Author *</Label>
-            <Input
-              id="author"
-              name="author"
-              placeholder="F. Scott Fitzgerald"
-              value={formData.author}
-              onChange={handleChange}
-              required
-            />
-          </div>
+          <div className="journal-page paper">
+            <span className="book-ribbon" aria-hidden="true" />
+            <div className="journal-scroll">
+              <div className="journal-lines">
+                <DialogTitle className="journal-title">{editingBook ? 'Edit Book' : 'Add a New Book'}</DialogTitle>
 
-          <div className="space-y-2">
-            <Label htmlFor="imageUrl">Cover Image URL</Label>
-            <Input
-              id="imageUrl"
-              name="imageUrl"
-              type="url"
-              placeholder="https://example.com/cover.jpg"
-              value={formData.imageUrl}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="whereRead">Where did you read it?</Label>
-            <Input
-              id="whereRead"
-              name="whereRead"
-              placeholder="Coffee shop, Beach, Home..."
-              value={formData.whereRead}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label>Your Rating</Label>
-            <StarRating
-              rating={formData.rating}
-              onRatingChange={(rating) =>
-                setFormData((prev) => ({ ...prev, rating }))
-              }
-              size="lg"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="review">Your Review</Label>
-            <Textarea
-              id="review"
-              name="review"
-              placeholder="What did you think of this book?"
-              value={formData.review}
-              onChange={handleChange}
-              rows={3}
-            />
-          </div>
-
-          <div className="flex gap-3 pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="flex-1"
-              onClick={closeForm}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" className="flex-1 gradient-warm text-primary-foreground">
-              {editingBook ? 'Update Book' : 'Add Book'}
-            </Button>
+                <div className="journal-field">
+                  <label htmlFor="title">Title *</label>
+                  <input id="title" name="title" placeholder="The Great Gatsby" value={formData.title} onChange={handleChange} required />
+                </div>
+                <div className="journal-field">
+                  <label htmlFor="author">Author *</label>
+                  <input id="author" name="author" placeholder="F. Scott Fitzgerald" value={formData.author} onChange={handleChange} required />
+                </div>
+                <div className="journal-field">
+                  <label htmlFor="year">Year</label>
+                  <Select value={targetYear.toString()} onValueChange={(value) => setTargetYear(Number(value))}>
+                    <SelectTrigger id="year" className="journal-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableYears.map((year) => (
+                        <SelectItem key={year} value={year.toString()}>
+                          {year}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="journal-field">
+                  <span className="journal-label">Your rating</span>
+                  <div className="journal-row">
+                    <StarRating rating={formData.rating} onRatingChange={(rating) => setFormData((prev) => ({ ...prev, rating }))} size="lg" />
+                  </div>
+                </div>
+                <div className="journal-field">
+                  <label htmlFor="whereRead">Where did you read it?</label>
+                  <input id="whereRead" name="whereRead" placeholder="Coffee shop, beach, home..." value={formData.whereRead ?? ''} onChange={handleChange} />
+                </div>
+                <div className="journal-field">
+                  <label htmlFor="imageUrl">Cover picture link</label>
+                  <input id="imageUrl" name="imageUrl" type="url" placeholder="https://example.com/cover.jpg" value={formData.imageUrl ?? ''} onChange={handleChange} />
+                </div>
+                <div className="journal-field">
+                  <label htmlFor="review">Your review</label>
+                  <textarea id="review" name="review" rows={4} placeholder="What did you think of this book?" value={formData.review ?? ''} onChange={handleChange} />
+                </div>
+              </div>
+            </div>
+            <div className="journal-footer">
+              <button type="button" className="journal-cancel" onClick={closeForm}>Cancel</button>
+              <button type="submit" className="journal-edit">{editingBook ? 'Update Book' : 'Add Book'}</button>
+            </div>
           </div>
         </form>
       </DialogContent>

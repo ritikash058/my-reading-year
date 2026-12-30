@@ -15,6 +15,9 @@ export const getAllBooks = async () => {
         .from('books_record')
         .select('*')
         .order('year', { ascending: false })
+        // Latest added first, so it takes the top left of its shelf.
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
     return { data, error }
 }
 
@@ -51,7 +54,10 @@ export const searchAllBooks = async (query: string) => {
     .from('books_record')
     .select('*')
     .or(`title.ilike.%${trimmed}%,author.ilike.%${trimmed}%`)
-    .order('year', { ascending: false });
+    .order('year', { ascending: false })
+    // Latest added first, so it takes the top left of its shelf.
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false });
 
   return { data: data || [], error };
 };
