@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Book, BookFormData } from '@/types/book';
+import { cn } from '@/lib/utils';
 import { StarRating } from './StarRating';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,10 +24,13 @@ import { Plus, BookOpen } from 'lucide-react';
 
 interface AddBookFormProps {
   onAddBook: (book: BookFormData, year: number) => void;
-  onBookUpdate: (id:string, book: BookFormData) => void;
+  onBookUpdate: (id: string, book: BookFormData & { year: number }) => void;
   selectedYear: number;
   availableYears: number[];
   editingBook: Book | null;
+  onEditEnd: () => void;
+  label?: string;
+  triggerClassName?: string;
 }
 
 const initialFormData: BookFormData = {
@@ -38,7 +42,7 @@ const initialFormData: BookFormData = {
   rating: 0,
 };
 
-export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYears, editingBook }: AddBookFormProps) {
+export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYears, editingBook, onEditEnd, label = 'Add Book', triggerClassName }: AddBookFormProps) {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState<BookFormData>(initialFormData);
   const [targetYear, setTargetYear] = useState<number>(selectedYear);
@@ -49,20 +53,28 @@ export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYe
       setOpen(true);
     }
   }, [editingBook, selectedYear]);
+
+  const closeForm = () => {
+    setOpen(false);
+    if (editingBook) {
+      setFormData(initialFormData);
+      onEditEnd();
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title.trim() || !formData.author.trim()) return;
   
     if(editingBook) {
-      onBookUpdate(editingBook.id, formData);
+      onBookUpdate(editingBook.id, { ...formData, year: targetYear });
     } else {
       onAddBook(formData, targetYear);
     }
 
     setFormData(initialFormData);
     setTargetYear(selectedYear);
-    setTargetYear(selectedYear);
-    setOpen(false);
+    closeForm();
   };
 
   const handleChange = (
@@ -73,25 +85,27 @@ export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYe
   };
 
   const handleOpenChange = (open: boolean) => {
-    setOpen(open);
-    if (open) {
-      setTargetYear(selectedYear);
+    if (!open) {
+      closeForm();
+      return;
     }
+    setOpen(true);
+    setTargetYear(selectedYear);
   };
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button className="gap-2 gradient-warm text-primary-foreground shadow-book hover:shadow-hover transition-all duration-300">
+        <Button className={cn('gap-2 gradient-warm text-primary-foreground shadow-book hover:shadow-hover transition-all duration-300', triggerClassName)}>
           <Plus className="w-5 h-5" />
-          Add Book
+          {label}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md max-h-[80vh] md:max-h-[90vh] overflow-y-auto scrollbar-none">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display text-xl">
             <BookOpen className="w-5 h-5 text-primary" />
-            Add a New Book
+            {editingBook ? 'Edit Book' : 'Add a New Book'}
           </DialogTitle>
         </DialogHeader>
         <div>
@@ -185,7 +199,7 @@ export function AddBookForm({ onAddBook, onBookUpdate, selectedYear, availableYe
               type="button"
               variant="outline"
               className="flex-1"
-              onClick={() => setOpen(false)}
+              onClick={closeForm}
             >
               Cancel
             </Button>

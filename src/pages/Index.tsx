@@ -1,118 +1,111 @@
-// src/pages/Index.tsx
-import { Header } from '@/components/Header';
-import { YearSelector } from '@/components/YearSelector';
 import { AddBookForm } from '@/components/AddBookForm';
-import { BookCard } from '@/components/BookCard';
-import { EmptyState } from '@/components/EmptyState';
-import { StatsBar } from '@/components/StatsBar';
+import { Hallway } from '@/components/Hallway';
+import { LibraryRoom } from '@/components/LibraryRoom';
 import { SearchBar } from '@/components/SearchBar';
+import { Bookshelf } from '@/components/Bookshelf';
+import { BookDetails } from '@/components/BookDetails';
+import { TrashBin } from '@/components/TrashBin';
 import { useBooks } from '@/hooks/useBooks';
-import { Loader2 } from 'lucide-react';
-import { useState } from 'react';
+import { useBookDrag } from '@/hooks/useBookDrag';
+import { useTrash } from '@/hooks/useTrash';
+import { ArrowLeft, Loader2, Library } from 'lucide-react';
+import { ReactNode, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Book } from '@/types/book';
+import { useQuery } from '@tanstack/react-query';
+import { getAllBooks } from '@/api/service';
+import { isBookServiceConfigured } from '@/lib/connection';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 
 const Index = () => {
-  const {
-    books,
-    selectedYear,
-    setSelectedYear,
-    addBook,
-    deleteBook,
-    getAvailableYears,
-    isLoading,
-    updateBook,
-    searchResults,
-    isSearching,
-    searchBooks,
-  } = useBooks();
-
-  const years = getAvailableYears();
+  const { addBook, deleteBooks, getAvailableYears, updateBook, searchResults, isSearching, searchBooks } = useBooks();
   const [searchQuery, setSearchQuery] = useState('');
   const [editingBook, setEditingBook] = useState<Book | null>(null);
+  const [readingBook, setReadingBook] = useState<Book | null>(null);
+  // The open room lives in the URL, so the browser's back button leaves it.
+  const [params, setParams] = useSearchParams();
+  const openYear = Number(params.get('year')) || null;
+  const activeYear = openYear ?? new Date().getFullYear();
+  const lastRoom = useRef<number>();
+  if (openYear !== null) lastRoom.current = openYear;
+  const goTo = (year: number | null) => setParams(year === null ? {} : { year: String(year) });
+  const library = useQuery({ queryKey: ['bookshelf'], queryFn: async () => {
+    const { data, error } = await getAllBooks();
+    if (error) throw error;
+    return (data ?? []) as Book[];
+  }});
+  const trash = useTrash();
+  const savedBooks = library.data ?? [];
+  const binnedBooks = savedBooks.filter(b => trash.has(b.id));
+  const allBooks = savedBooks.filter(b => !trash.has(b.id));
+  const years = [...new Set([...getAvailableYears(), ...allBooks.map(b => b.year)])].sort((a,b) => b-a);
+  // Search belongs to the hallway; a room always shows its own year.
+  const isSearchActive = openYear === null && searchQuery.trim().length > 0;
+  const displayedBooks = isSearchActive ? (searchResults ?? []).filter(b => !trash.has(b.id)) : allBooks.filter(b => b.year === openYear);
+  const handleSearch = (text: string) => { setSearchQuery(text); searchBooks(text); };
 
-  const handleSearch = (text: string) => {
-    setSearchQuery(text);
-    searchBooks(text);
+  const moveToBin = (book: Book) => {
+    trash.add(book.id);
+    toast(`"${book.title}" moved to the bin`, { action: { label: 'Undo', onClick: () => trash.remove([book.id]) } });
   };
+  const restore = (book: Book) => {
+    trash.remove([book.id]);
+    toast(`"${book.title}" is back in the ${book.year} room`);
+  };
+  const deleteForever = async (books: Book[]) => {
+    const ids = books.map(b => b.id);
+    if (!(await deleteBooks(ids))) return;
+    await library.refetch();
+    trash.remove(ids);
+  };
+  const { binRef, dragState, startDrag, isDropClick } = useBookDrag(moveToBin);
 
-  const isSearchActive = searchQuery.trim().length > 0;
-  const displayedBooks = isSearchActive ? (searchResults ?? []) : books;
-  
+  const foundNothing = isSearchActive && !isSearching && !displayedBooks.length;
+  const searchStatus = isSearching ? 'Searching all records...' : `Found ${displayedBooks.length} ${displayedBooks.length === 1 ? 'book' : 'books'} across all years`;
+  const addBookForm = <AddBookForm onAddBook={async (book, year) => { await addBook(book, year); await library.refetch(); }} onBookUpdate={async (id, book) => { await updateBook(id, book); await library.refetch(); }} selectedYear={activeYear} availableYears={years} editingBook={editingBook} onEditEnd={() => setEditingBook(null)} label={openYear === null ? undefined : `Add a book to ${openYear}`} triggerClassName={openYear === null ? undefined : 'hanging-sign'} />;
+  const searchBar = <SearchBar value={searchQuery} onChange={handleSearch} placeholder="Search all books by title or author..." />;
+  const shelf = <Bookshelf books={displayedBooks} selectedYear={activeYear} onOpen={book => { if (!isDropClick()) setReadingBook(book); }} onDragStart={startDrag} onTrash={book => { moveToBin(book); binRef.current?.focus(); }} />;
+  const bin = <TrashBin ref={binRef} books={binnedBooks} dragState={dragState} onRestore={restore} onDeleteForever={deleteForever} />;
+  const details = <BookDetails book={readingBook} onClose={() => setReadingBook(null)} onEdit={book => { setReadingBook(null); setEditingBook(book); }} />;
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-      </div>
-    );
+  const tagline = <p className="tagline"><Library aria-hidden="true" />A life between the pages</p>;
+  const notices = <>
+    {!isBookServiceConfigured && <p role="status" className="front-note">Your shelves are ready. Connect your existing book records to display and save your books.</p>}
+    {library.isError && <div role="alert" className="front-note">Your books couldn’t be loaded. <Button variant="secondary" size="sm" onClick={() => library.refetch()}>Try again</Button></div>}
+  </>;
+
+  if (openYear === null) {
+    let instead: ReactNode;
+    if (library.isLoading) instead = <div className="instead-note" role="status" aria-label="Loading shelves"><Loader2 className="animate-spin" /></div>;
+    else if (foundNothing) instead = <p className="instead-note">No books found matching “{searchQuery}”.</p>;
+    else if (isSearchActive) instead = <div className="instead-shelves"><div className="room-bookcase">{shelf}</div><div className="bin-track">{bin}</div></div>;
+
+    return <main>
+      <Hallway books={allBooks} years={years} returnedFrom={lastRoom.current} onEnter={goTo} instead={instead} frontWall={<>
+        <p className="front-brand">Year in Pages</p>
+        {tagline}
+        <h1 className="front-title">Your little library.</h1>
+        <p className="front-lede">A quiet corner for every story you’ve read.</p>
+        <div className="front-tools">{searchBar}{addBookForm}</div>
+        {notices}
+        {isSearchActive && <p className="front-note" role="status">{searchStatus}</p>}
+      </>} />
+      {details}
+    </main>;
   }
 
-  return (
-    <div className="min-h-screen bg-background">
-      <Header />
-
-      <main className="container max-w-2xl mx-auto px-4 py-6 pb-24 space-y-6">
-        {/* Year Selector & Add Book */}
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <YearSelector
-              selectedYear={selectedYear}
-              years={years}
-              onYearChange={setSelectedYear}
-            />
-            <AddBookForm
-              onAddBook={addBook}
-              onBookUpdate={updateBook}
-              selectedYear={selectedYear}
-              availableYears={years}
-              editingBook={editingBook}
-            />
-          </div>
-
-          <StatsBar books={books} year={selectedYear} />
-        </div>
-
-        <SearchBar
-          value={searchQuery}
-          onChange={handleSearch}
-          onClear={() => handleSearch('')}
-          placeholder="Search all books by title or author..."
-        />
-
-        {isSearchActive && (
-          <p className="text-xs text-muted-foreground">
-            {isSearching
-              ? 'Searching all records...'
-              : `Found ${displayedBooks.length} book${displayedBooks.length === 1 ? '' : 's'} across all years`}
-          </p>
-        )}
-
-        {/* Book List rendered with displayedBooks */}
-        <div>
-          {displayedBooks.length === 0 ? (
-            searchQuery ? (
-              <p className="text-center text-muted-foreground py-8">
-                No books found matching &quot;{searchQuery}&quot;.
-              </p>
-            ) : (
-              <EmptyState year={selectedYear} />
-            )
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {displayedBooks.map((book) => (
-                <BookCard
-                  key={book.id}
-                  book={book}
-                  onDelete={deleteBook}
-                  onEdit={(b) => setEditingBook(b)}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      </main>
-    </div>
-  );
+  return <main className="room-view">
+    <LibraryRoom key={openYear} bin={bin} wall={<>
+      {tagline}
+      <h1 className="room-title">Your little library.</h1>
+      {notices}
+      {addBookForm}
+    </>}>
+      {library.isLoading ? <div className="room-loading" role="status" aria-label="Loading shelves"><Loader2 className="animate-spin" /></div> : shelf}
+    </LibraryRoom>
+    <button type="button" className="leave-room" autoFocus onClick={() => goTo(null)}><ArrowLeft aria-hidden="true" />Hallway</button>
+    {details}
+  </main>;
 };
-
 export default Index;

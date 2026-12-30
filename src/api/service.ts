@@ -5,14 +5,16 @@ export const createBook = async (book: any) => {
     const { data, error } = await supabase
         .from('books_record')
         .insert(book)
+        .select()
+        .single()
     return { data, error }
 }
 
-export const getBooksByYear = async (year: number) => {
+export const getAllBooks = async () => {
     const { data, error } = await supabase
         .from('books_record')
         .select('*')
-        .eq('year', year)
+        .order('year', { ascending: false })
     return { data, error }
 }
 
@@ -32,11 +34,11 @@ export const updateBooksById = async (id: string, book: any) => {
     return { data, error }
 }
 
-export const deleteBookById = async (id: string) => {
+export const deleteBooksByIds = async (ids: string[]) => {
     const { data, error } = await supabase
         .from('books_record')
         .delete()
-        .eq('id', id)
+        .in('id', ids)
     return { data, error }
 }
 

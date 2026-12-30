@@ -1,8 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Dancing+Script:wght@700&family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap');
 
 /* Book Tracker Design System - Warm, Literary Aesthetic */
 
@@ -156,4 +156,249 @@
   .shadow-hover {
     box-shadow: var(--shadow-hover);
   }
+}
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+/* Book Tracker Design System - Warm, Literary Aesthetic */
+
+@layer base {
+  :root {
+    --background: 40 33% 97%;
+    --foreground: 25 20% 15%;
+
+    --card: 40 40% 98%;
+    --card-foreground: 25 20% 15%;
+
+    --popover: 40 40% 98%;
+    --popover-foreground: 25 20% 15%;
+
+    --primary: 25 75% 47%;
+    --primary-foreground: 40 33% 97%;
+
+    --secondary: 40 30% 92%;
+    --secondary-foreground: 25 20% 25%;
+
+    --muted: 40 20% 94%;
+    --muted-foreground: 25 10% 45%;
+
+    --accent: 35 85% 55%;
+    --accent-foreground: 25 20% 12%;
+
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 40 33% 97%;
+
+    --border: 35 25% 88%;
+    --input: 35 25% 88%;
+    --ring: 25 75% 47%;
+
+    --radius: 0.75rem;
+
+    --room-wall: 42 56% 86%;
+    --room-stripe: 39 43% 80%;
+    --room-floor: 25 44% 65%;
+    --room-sky: 204 46% 75%;
+    --room-cloud: 45 55% 96%;
+    --room-leaf: 146 32% 32%;
+    --room-lamp: 42 73% 73%;
+    --shelf-wood: 27 36% 43%;
+    --shelf-edge: 26 39% 30%;
+    --shelf-back: 33 26% 85%;
+    --spine-ink: 43 55% 87%;
+    --spine-0: 155 25% 28%;
+    --spine-1: 8 34% 37%;
+    --spine-2: 213 25% 31%;
+    --spine-3: 35 48% 39%;
+    --spine-4: 281 18% 33%;
+    --spine-5: 31 27% 29%;
+
+    /* Custom tokens for book tracker */
+    --star-filled: 45 95% 55%;
+    --star-empty: 35 15% 80%;
+    --book-spine: 25 60% 35%;
+    --paper: 45 40% 96%;
+    --ink: 25 25% 20%;
+    
+    /* Gradients */
+    --gradient-warm: linear-gradient(135deg, hsl(35, 85%, 55%) 0%, hsl(25, 75%, 47%) 100%);
+    --gradient-paper: linear-gradient(180deg, hsl(45, 40%, 96%) 0%, hsl(40, 33%, 94%) 100%);
+    
+    /* Shadows */
+    --shadow-book: 0 4px 20px -4px hsl(25 20% 15% / 0.15);
+    --shadow-card: 0 2px 12px -2px hsl(25 20% 15% / 0.1);
+    --shadow-hover: 0 8px 30px -6px hsl(25 20% 15% / 0.2);
+
+    --sidebar-background: 40 30% 96%;
+    --sidebar-foreground: 25 20% 25%;
+    --sidebar-primary: 25 75% 47%;
+    --sidebar-primary-foreground: 40 33% 97%;
+    --sidebar-accent: 40 25% 92%;
+    --sidebar-accent-foreground: 25 20% 25%;
+    --sidebar-border: 35 25% 88%;
+    --sidebar-ring: 25 75% 47%;
+  }
+
+  .dark {
+    --background: 25 20% 10%;
+    --foreground: 40 25% 92%;
+
+    --card: 25 18% 14%;
+    --card-foreground: 40 25% 92%;
+
+    --popover: 25 18% 14%;
+    --popover-foreground: 40 25% 92%;
+
+    --primary: 35 85% 55%;
+    --primary-foreground: 25 20% 10%;
+
+    --secondary: 25 15% 20%;
+    --secondary-foreground: 40 25% 90%;
+
+    --muted: 25 15% 18%;
+    --muted-foreground: 40 15% 60%;
+
+    --accent: 35 80% 50%;
+    --accent-foreground: 25 20% 10%;
+
+    --destructive: 0 60% 45%;
+    --destructive-foreground: 40 25% 95%;
+
+    --border: 25 15% 22%;
+    --input: 25 15% 22%;
+    --ring: 35 85% 55%;
+
+    --star-filled: 45 95% 55%;
+    --star-empty: 25 10% 35%;
+    --book-spine: 35 50% 45%;
+    --paper: 25 15% 16%;
+    --ink: 40 20% 85%;
+
+    --sidebar-background: 25 18% 12%;
+    --sidebar-foreground: 40 25% 90%;
+    --sidebar-primary: 35 85% 55%;
+    --sidebar-primary-foreground: 25 20% 10%;
+    --sidebar-accent: 25 15% 18%;
+    --sidebar-accent-foreground: 40 25% 90%;
+    --sidebar-border: 25 15% 22%;
+    --sidebar-ring: 35 85% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .font-display {
+    font-family: 'Playfair Display', serif;
+  }
+  
+  .font-sans {
+    font-family: 'Source Sans 3', sans-serif;
+  }
+  
+  .gradient-warm {
+    background: var(--gradient-warm);
+  }
+  
+  .gradient-paper {
+    background: var(--gradient-paper);
+  }
+  
+  .shadow-book {
+    box-shadow: var(--shadow-book);
+  }
+  
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+  
+  .shadow-hover {
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+@layer components {
+  .shelf-cabinet { border-radius: 7px 7px 3px 3px; overflow: hidden; box-shadow: 0 15px 24px -17px hsl(var(--shelf-edge) / .6); }
+  .shelf-interior { padding: 26px 28px 0; background: linear-gradient(180deg, hsl(var(--shelf-edge) / .15), transparent 45%), repeating-linear-gradient(90deg, transparent 0 85px, hsl(var(--shelf-wood) / .04) 86px 87px), hsl(var(--shelf-back)); box-shadow: inset 0 5px 15px hsl(var(--shelf-edge) / .15), inset 10px 0 15px -14px hsl(var(--shelf-edge)); border: 7px solid hsl(var(--shelf-wood)); border-bottom: 0; }
+  .spine-row { display: flex; align-items: flex-end; gap: 5px; flex-wrap: wrap; min-height: 285px; padding-top: 14px; }
+  .book-spine { position: relative; flex: 0 0 var(--spine-width); height: var(--spine-height); display: flex; flex-direction: column; align-items: center; padding: 12px 8px; border-radius: 4px 7px 2px 2px; color: hsl(var(--spine-ink)); background: linear-gradient(90deg, hsl(var(--foreground) / .24), transparent 12%, hsl(var(--spine-ink) / .08) 20%, transparent 40%, hsl(var(--foreground) / .2) 94%), hsl(var(--spine-color)); box-shadow: inset -3px 0 3px hsl(var(--foreground) / .2), inset 1px 0 1px hsl(var(--spine-ink) / .4), 4px 0 5px hsl(var(--shelf-edge) / .2); transform-origin: bottom center; transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; animation: spine-arrive .55s both; animation-delay: var(--book-delay); cursor: pointer; }
+  .book-spine:hover, .book-spine:focus-visible { transform: translateY(-15px) rotate(-3deg); box-shadow: 7px 12px 14px hsl(var(--shelf-edge) / .25); z-index: 2; }
+  .book-spine:focus-visible { outline: 3px solid hsl(var(--primary)); outline-offset: 4px; }
+  .spine-tone-0 { --spine-color: var(--spine-0); } .spine-tone-1 { --spine-color: var(--spine-1); } .spine-tone-2 { --spine-color: var(--spine-2); } .spine-tone-3 { --spine-color: var(--spine-3); } .spine-tone-4 { --spine-color: var(--spine-4); } .spine-tone-5 { --spine-color: var(--spine-5); }
+  .spine-rule { width: 85%; height: 4px; flex-shrink: 0; border-top: 1px solid hsl(var(--spine-ink) / .5); border-bottom: 1px solid hsl(var(--spine-ink) / .3); }
+  .spine-title { writing-mode: vertical-rl; font-family: 'Playfair Display', serif; font-weight: 600; font-size: 15px; flex: 1; min-height: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 13px 0 8px; letter-spacing: .02em; }
+  .spine-author { width: 100%; font-size: 9px; line-height: 1.25; max-height: 33px; overflow: hidden; }
+  .spine-emblem { margin: 7px 0; opacity: .65; }
+  .shelf-plank { height: 28px; background: repeating-linear-gradient(2deg, transparent 0 5px, hsl(var(--shelf-edge) / .14) 6px 7px), linear-gradient(hsl(var(--shelf-wood)), hsl(var(--shelf-edge))); border-top: 4px solid hsl(var(--shelf-wood)); display: flex; align-items: center; justify-content: center; }
+  .shelf-label { font-size: 8px; letter-spacing: .2em; color: hsl(var(--spine-ink)); background: hsl(var(--shelf-edge) / .5); border: 1px solid hsl(var(--spine-ink) / .22); border-radius: 2px; padding: 2px 13px; }
+  .empty-shelf { width: 100%; min-height: 270px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: hsl(var(--shelf-edge)); }
+  .shelf-bookend { margin-left: auto; color: hsl(var(--spine-0)); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 12px 0; }
+  .shelf-bookend span { width: 40px; height: 32px; background: hsl(var(--shelf-wood)); border-radius: 3px 3px 10px 10px; }
+  @keyframes spine-arrive { from { opacity: 0; translate: 0 -18px; } to { opacity: 1; translate: 0 0; } }
+  @media (max-width: 640px) { .shelf-interior { padding: 20px 14px 0; border-width: 5px; } .spine-row { gap: 4px; row-gap: 20px; } .shelf-bookend { display: none; } .book-spine { flex-basis: 54px; } }
+  @media (prefers-reduced-motion: reduce) { .book-spine { animation: none; transition: none; } .book-spine:hover { transform: none; } }
+}
+
+@layer components {
+  .library-room { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-height: 720px; padding: 65px 0 105px; border-radius: 24px; overflow: hidden; overflow: clip; background: hsl(var(--room-wall)); box-shadow: inset 0 0 45px hsl(var(--shelf-wood) / .1); }
+  .room-wall { position: absolute; z-index: -2; inset: 0; background: repeating-linear-gradient(90deg, hsl(var(--room-wall)) 0 38px, hsl(var(--room-stripe) / .38) 38px 76px); }
+  .room-wall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(125deg, hsl(var(--room-cloud) / .35), transparent 55%); pointer-events: none; }
+  .room-window { position: absolute; top: 75px; width: 138px; height: 210px; border: 9px solid hsl(var(--shelf-wood)); border-radius: 70px 70px 2px 2px; box-shadow: 4px 5px 0 hsl(var(--shelf-edge) / .14), inset 0 0 0 3px hsl(var(--room-cloud)); }
+  .window-left { left: 4%; } .window-right { right: 4%; }
+  .window-sky { position: absolute; inset: 3px; overflow: hidden; border-radius: 60px 60px 0 0; background: linear-gradient(hsl(var(--room-sky)), hsl(var(--room-cloud))); }
+  .window-cross { position: absolute; left: calc(50% - 3px); top: 0; width: 6px; height: 100%; background: hsl(var(--shelf-wood)); }
+  .window-cross::after { content: ''; position: absolute; top: 49%; left: -65px; width: 135px; height: 6px; background: hsl(var(--shelf-wood)); }
+  .window-cloud { position: absolute; top: 34px; left: 14px; width: 55px; height: 17px; border-radius: 50px; background: hsl(var(--room-cloud) / .9); box-shadow: 25px 36px 0 -2px hsl(var(--room-cloud) / .8); }
+  .window-hills { position: absolute; bottom: -40px; left: -20px; width: 125px; height: 100px; border-radius: 50%; background: hsl(var(--room-leaf) / .35); box-shadow: 65px -20px 0 hsl(var(--room-leaf) / .23); }
+  .window-sill { position: absolute; left: -15px; right: -15px; bottom: -15px; height: 12px; background: hsl(var(--shelf-wood)); border-bottom: 3px solid hsl(var(--shelf-edge)); border-radius: 2px; }
+  .wall-picture { position: absolute; left: 8%; top: 325px; width: 66px; height: 78px; border: 6px solid hsl(var(--shelf-wood)); padding: 5px; background: hsl(var(--paper)); transform: rotate(-4deg); box-shadow: 3px 4px 0 hsl(var(--shelf-edge) / .12); }
+  .wall-picture span { display: block; height: 100%; background: linear-gradient(145deg, hsl(var(--room-sky)) 40%, hsl(var(--room-lamp)) 41% 65%, hsl(var(--room-leaf) / .6) 66%); }
+  .room-bookcase { position: relative; width: 58%; margin: 0 auto; border: 15px solid hsl(var(--shelf-wood)); border-top-width: 20px; border-bottom-width: 20px; background: hsl(var(--shelf-edge)); box-shadow: 12px 15px 0 hsl(var(--shelf-edge) / .16), inset 4px 0 10px hsl(var(--foreground) / .2); }
+  .room-shelves { display: flex; flex-direction: column; }
+  .room-shelves .year-shelf { position: relative; }
+  .room-shelves .year-shelf-heading { position: absolute; top: 13px; left: 20px; right: 20px; z-index: 1; display: flex; justify-content: space-between; align-items: center; color: hsl(var(--spine-ink)); }
+  .shelf-heading-note { font-size: 8px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
+  .room-shelves .shelf-cabinet { border-radius: 0; box-shadow: none; }
+  .room-shelves .shelf-interior { border: 0; padding: 38px 20px 0; background: linear-gradient(180deg, hsl(var(--foreground) / .2), transparent), hsl(var(--shelf-edge)); box-shadow: inset 3px 5px 12px hsl(var(--foreground) / .2); }
+  .room-shelves .spine-row { min-height: 270px; }
+  .room-shelves .empty-shelf { min-height: 230px; color: hsl(var(--spine-ink) / .75); }
+  .room-shelves .empty-shelf p { max-width: 220px; text-align: center; }
+  .room-shelves .shelf-plank { height: 25px; }
+  .room-shelves .shelf-label { font-size: 7px; }
+  .room-shelves .shelf-bookend { color: hsl(var(--room-leaf)); }
+  .room-shelves .shelf-bookend span { background: hsl(var(--room-floor)); }
+  .bookcase-feet { position: absolute; left: 0; right: 0; bottom: -42px; display: flex; justify-content: space-between; padding: 0 12px; }
+  .bookcase-feet span { width: 25px; height: 23px; background: hsl(var(--shelf-edge)); }
+  .room-floor { position: absolute; bottom: 0; height: 135px; left: 0; right: 0; z-index: -1; border-top: 12px solid hsl(var(--shelf-wood) / .6); background: repeating-linear-gradient(8deg, transparent 0 38px, hsl(var(--shelf-wood) / .13) 39px 40px), hsl(var(--room-floor)); }
+  .room-rug { width: 75%; height: 65px; border-radius: 50%; margin: 35px auto 0; background: hsl(var(--room-lamp) / .28); border: 4px double hsl(var(--shelf-edge) / .2); }
+  .room-lamp { position: absolute; right: 1%; bottom: 94px; width: 100px; height: 300px; z-index: 1; }
+  .lamp-shade { position: absolute; top: 0; width: 100px; height: 75px; background: linear-gradient(110deg, hsl(var(--room-lamp)), hsl(var(--room-cloud))); clip-path: polygon(17% 0, 83% 0, 100% 100%, 0 100%); border-radius: 8px; z-index: 2; }
+  .lamp-stem { width: 7px; position: absolute; left: 47px; top: 65px; bottom: 8px; background: hsl(var(--shelf-wood)); }
+  .lamp-base { position: absolute; bottom: 0; left: 15px; width: 70px; height: 9px; border-radius: 50% 50% 3px 3px; background: hsl(var(--shelf-edge)); }
+  .room-plant { position: absolute; left: 7%; bottom: 90px; width: 100px; height: 185px; z-index: 1; }
+  .plant-pot { position: absolute; bottom: 0; left: 16px; width: 70px; height: 65px; background: linear-gradient(100deg, hsl(var(--shelf-wood)), hsl(var(--room-floor))); border-radius: 5px 5px 24px 24px; border-top: 8px solid hsl(var(--shelf-wood)); }
+  .plant-stem { position: absolute; left: 49px; bottom: 55px; width: 4px; height: 115px; background: hsl(var(--room-leaf)); }
+  .room-plant i { position: absolute; width: 42px; height: 24px; border-radius: 0 75% 0 75%; background: hsl(var(--room-leaf)); left: 10px; top: 20px; transform: rotate(25deg); }
+  .room-plant i:nth-of-type(2) { left: 50px; top: 42px; transform: rotate(-65deg); } .room-plant i:nth-of-type(3) { top: 65px; } .room-plant i:nth-of-type(4) { top: 83px; left: 50px; transform: rotate(-65deg); } .room-plant i:nth-of-type(5) { top: 0; left: 31px; transform: rotate(65deg); }
+  @media (max-width: 900px) { .window-cross::after { left: -38px; width: 82px; } .room-window { width: 100px; height: 170px; } .window-left { left: 3%; } .window-right { right: 3%; } .room-lamp { right: 3%; transform: scale(.8); transform-origin: bottom center; } .room-plant { left: 3%; transform: scale(.8); transform-origin: bottom center; } .room-bookcase { width: 62%; } .wall-picture { left: 5%; } }
+  @media (max-width: 640px) { .library-room { padding: 185px 0 80px; min-height: 650px; border-radius: 16px; } .room-bookcase { width: 88%; border-width: 10px; border-top-width: 14px; } .room-window { top: 25px; width: 82px; height: 120px; border-width: 6px; } .window-left { left: 10%; } .window-right { right: 10%; } .window-cross::after { left: -38px; width: 78px; } .wall-picture, .room-lamp, .room-plant { display: none; } .room-shelves .shelf-interior { padding: 40px 12px 0; } .room-shelves .year-shelf-heading { left: 14px; right: 14px; } .shelf-heading-note { font-size: 7px; } .room-floor { height: 100px; } .room-rug { width: 92%; height: 40px; margin-top: 25px; } .room-shelves .book-spine { flex-basis: 48px; } }
 }

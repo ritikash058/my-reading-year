@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { config } from './config'
 
-const supabase = createClient(config.supabaseUrl, config.supabaseKey)
+export const isBookServiceConfigured = Boolean(config.supabaseUrl && config.supabaseKey);
+const supabase = isBookServiceConfigured ? createClient(config.supabaseUrl, config.supabaseKey) : null
 export default supabase

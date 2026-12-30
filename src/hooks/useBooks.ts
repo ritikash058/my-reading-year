@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Book, BookFormData } from '@/types/book';
-import { createBook, deleteBookById, getBooksByYear, searchAllBooks, updateBooksById } from '@/api/service';
+import { createBook, deleteBooksByIds, getAllBooks, searchAllBooks, updateBooksById } from '@/api/service';
 import { toast } from 'sonner';
 
 export function useBooks() {
@@ -11,10 +11,10 @@ export function useBooks() {
   const [isSearching, setIsSearching] = useState<boolean>(false);
 
   
-  const fetchBooks = useCallback(async (year: number) => {
+  const fetchBooks = useCallback(async () => {
     setIsLoading(true);
     try {
-      const { data, error } = await getBooksByYear(year);
+      const { data, error } = await getAllBooks();
       if (error) throw error;
       setBooks(data || []);
     } catch (error) {
@@ -26,8 +26,8 @@ export function useBooks() {
   }, []);
 
   useEffect(() => {
-    fetchBooks(selectedYear);
-  }, [selectedYear, fetchBooks]);
+    fetchBooks();
+  }, [fetchBooks]);
 
   const addBook = async (bookData: BookFormData, year?: number) => {
     const newBook: Book = {
@@ -36,10 +36,10 @@ export function useBooks() {
     };
     
     try {
-      const { error } = await createBook(newBook);
+      const { data, error } = await createBook(newBook);
       if (error) throw error;
       toast.success('Book added successfully');
-      setBooks(prev => [newBook, ...prev]);
+      setBooks(prev => [data, ...prev]);
 
     } catch (error) {
       console.error('Error adding book:', error);
@@ -47,23 +47,31 @@ export function useBooks() {
     }
   };
 
-  const deleteBook = async (id: string) => {
+  const deleteBooks = async (ids: string[]): Promise<boolean> => {
     try {
-      const { error } = await deleteBookById(id);
-      toast.success('Book is being deleted...');
+      const { error } = await deleteBooksByIds(ids);
       if (error) throw error;
-      toast.success('Book deleted successfully');
+      toast.success(ids.length === 1 ? 'Book deleted' : `${ids.length} books deleted`);
+      const remove = (list: Book[]) => list.filter(book => !ids.includes(book.id));
+      setBooks(remove);
+      setSearchResults(prev => prev && remove(prev));
+      return true;
     } catch (error) {
-      console.error('Error deleting book:', error);
+      console.error('Error deleting books:', error);
       toast.error(error.message);
+      return false;
     }
   };
 
-  const updateBook = async (id: string, bookData: BookFormData) => {
+  const updateBook = async (id: string, bookData: BookFormData & { year: number }) => {
     try {
       const { error } = await updateBooksById(id, bookData);
       if (error) throw error;
       toast.success('Book updated successfully');
+      const apply = (list: Book[]) =>
+        list.map(book => (book.id === id ? { ...book, ...bookData } : book));
+      setBooks(apply);
+      setSearchResults(prev => prev && apply(prev));
     } catch (error) {
       console.error('Error updating book:', error);
       toast.error(error.message);
@@ -108,7 +116,7 @@ export function useBooks() {
     selectedYear,
     setSelectedYear,
     addBook,
-    deleteBook,
+    deleteBooks,
     updateBook,
     getAvailableYears,
     searchBooks,
