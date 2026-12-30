@@ -41,20 +41,6 @@ export function GlobePendant({ x, z, width }: PropPosition) {
   );
 }
 
-/**
- * A globe on a brass arm, fixed to a corridor wall and facing the viewer.
- * `gap` counts the spaces around the doors: 0 is just before the first one.
- */
-export function WallGlobe({ side, gap }: { side: 'left' | 'right'; gap: number }) {
-  return (
-    <svg className={`hall-prop wall-globe wall-globe-${side}`} data-gap={gap} style={{ '--gap': gap } as CSSProperties} viewBox="0 0 90 100" aria-hidden="true">
-      <rect x="82" y="10" width="8" height="38" rx="3" fill={BRASS_DARK} />
-      <path d="M84 28H58a16 16 0 0 0-16 16" fill="none" stroke={BRASS} strokeWidth="4.5" />
-      <Globe x={42} y={68} r={20} />
-    </svg>
-  );
-}
-
 const FRONT_BULBS = [
   { x: 190, y: 62, r: 21 },
   { x: 275, y: 122, r: 24 },
