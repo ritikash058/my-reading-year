@@ -1,0 +1,179 @@
+/* ---------- The lamp ---------- */
+
+/* A floor lamp beside the bookcase. Positioned from the bookcase so that it can
+   become a table lamp on top of it on small screens.
+   No z-index or transform here: that would isolate the glow from the room. */
+.lamp-spot {
+  --lamp-w: 104px;
+  --lamp-h: 306px;
+  position: absolute;
+  right: calc((min(58vw, 1100px) - 100vw) / 2 + 4px);
+  bottom: -30px;
+  width: var(--lamp-w);
+  height: var(--lamp-h);
+}
+
+.lamp {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.lamp:focus-visible { outline: 3px solid #d9822b; outline-offset: 4px; border-radius: 8px; }
+
+.lamp-shade {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(110deg, hsl(var(--room-lamp)), hsl(var(--room-cloud)));
+  clip-path: polygon(17% 0, 83% 0, 100% 100%, 0 100%);
+  transition: filter 0.2s;
+}
+.lamp:hover .lamp-shade { filter: brightness(1.08) saturate(1.3); }
+.lamp-stem { flex: 1; width: 7px; background: hsl(var(--shelf-wood)); }
+.lamp-base {
+  width: 70%;
+  height: 9px;
+  border-radius: 50% 50% 3px 3px;
+  background: hsl(var(--shelf-edge));
+}
+
+/* A pull chain, to hint that the lamp can be switched. */
+.lamp-chain {
+  position: absolute;
+  top: calc(var(--lamp-w) * 0.75);
+  left: 72%;
+  width: 2px;
+  height: calc(var(--lamp-w) * 0.34);
+  background: repeating-linear-gradient(#8a6a34 0 3px, transparent 3px 5px);
+  transition: transform 0.15s;
+}
+.lamp-chain::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #c79a45;
+}
+.lamp:hover .lamp-chain { transform: translateY(3px); }
+.lamp:active .lamp-chain { transform: translateY(9px); }
+
+/* ---------- Night ---------- */
+
+/* Order at night, from the back: the room, .room-dark over all of it, then the
+   windows, then the lamplight, then what must stay easy to read. */
+.library-room .room-wall,
+.library-room .room-floor { z-index: auto; }
+
+.room-dark {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(180deg, #4f5a96, #64658f 55%, #57567c);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+.library-room[data-night='true'] .room-dark { opacity: 1; }
+
+/* Dodging brings back the colours the dark took away, like light does. */
+.lamp-glow {
+  position: absolute;
+  top: calc(var(--lamp-w) * 0.45);
+  left: 50%;
+  z-index: 6;
+  width: 2300px;
+  height: 2300px;
+  margin: -1150px 0 0 -1150px;
+  background: radial-gradient(circle closest-side, rgb(176 172 92) 0, rgb(150 142 66) 11%, rgb(122 108 44) 28%, rgb(86 72 26) 50%, rgb(42 34 12) 76%, #000 100%);
+  mix-blend-mode: color-dodge;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease 0.1s;
+}
+.library-room[data-night='true'] .lamp-glow { opacity: 1; }
+
+.library-room[data-night='true'] .lamp { filter: drop-shadow(0 0 20px rgb(255 205 110 / 0.85)); }
+.library-room[data-night='true'] .lamp-shade {
+  background: radial-gradient(ellipse at 50% 85%, #fffbe6 0, #ffe7a0 38%, #ffc65c 78%, #f0a63c 100%);
+}
+
+.library-room[data-night='true'] .room-window {
+  --shelf-wood: 26 30% 21%;
+  --shelf-edge: 26 34% 13%;
+  --room-cloud: 228 30% 30%;
+  --room-leaf: 214 38% 12%;
+  z-index: 6;
+}
+.library-room[data-night='true'] .window-sky {
+  background:
+    radial-gradient(circle at 22% 24%, #fff 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 68% 15%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 82% 42%, #ffeec2 0 1.3px, transparent 1.9px),
+    radial-gradient(circle at 34% 52%, #dfe6ff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 60% 58%, #fff 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 12% 44%, #dfe6ff 0 0.9px, transparent 1.5px),
+    linear-gradient(#0b1233, #1d2b5e 60%, #3b4a86);
+}
+/* The cloud becomes the moon, in one window only. */
+.library-room[data-night='true'] .window-left .window-cloud { opacity: 0; }
+.library-room[data-night='true'] .window-right .window-cloud {
+  left: 16%;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 66% 62%, #e2d9b4 0 14%, transparent 15%), radial-gradient(circle at 34% 36%, #e8dfbd 0 9%, transparent 10%), #fff8dc;
+  box-shadow: 0 0 20px 6px rgb(255 246 205 / 0.5);
+}
+.library-room[data-night='true'] .window-hills { opacity: 1; background: #0f1a35; box-shadow: 65px -20px 0 #14224a; }
+
+.room-lettering { position: relative; z-index: 7; }
+
+/* Lifted above the dark and dimmed instead: a tint would grey out the lettering
+   on the spines, where dimming keeps its contrast. */
+.room-shelves,
+.library-room .bin-track { transition: filter 0.9s; }
+.library-room[data-night='true'] .room-shelves { position: relative; z-index: 6; filter: brightness(0.66); }
+.library-room[data-night='true'] .bin-track { z-index: 8; filter: brightness(0.72); }
+.room-lettering .tagline,
+.room-lettering .room-title,
+.room-lettering .front-note { transition: color 0.7s; }
+.library-room[data-night='true'] .room-title,
+.library-room[data-night='true'] .front-note { color: #ffeccb; text-shadow: 0 1px 10px rgb(40 24 14 / 0.75); }
+.library-room[data-night='true'] .tagline { color: #ffd796; text-shadow: 0 1px 6px rgb(40 24 14 / 0.9); }
+
+/* ---------- Sizes ---------- */
+
+@media (min-width: 1300px) {
+  .lamp-spot { --lamp-w: 122px; --lamp-h: 366px; }
+}
+/* No floor to spare: it stands on the bookcase instead. */
+@media (max-width: 1024px) {
+  .lamp-spot {
+    --lamp-w: 74px;
+    --lamp-h: 100px;
+    right: 14px;
+    bottom: calc(100% + 20px);
+  }
+  .lamp-stem { width: 6px; }
+  .lamp-glow { width: 1500px; height: 1500px; margin: -750px 0 0 -750px; }
+}
+@media (max-width: 640px) {
+  .library-room[data-night='true'] .window-right .window-cloud { top: 16px; left: 8px; width: 17px; height: 17px; }
+  .lamp-glow { width: 860px; height: 860px; margin: -430px 0 0 -430px; }
+  .lamp-spot { --lamp-w: 52px; --lamp-h: 76px; right: 2px; bottom: calc(100% + 14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-dark,
+  .lamp-glow,
+  .lamp-chain,
+  .room-shelves,
+  .room-lettering * { transition: none; }
+}

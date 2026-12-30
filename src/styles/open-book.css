@@ -362,7 +362,6 @@
 @keyframes open-book-page { from { opacity: 0; transform: rotateY(-40deg) scale(0.92); } }
 
 @media (max-width: 1024px) {
-  .room-lamp { display: none; }
   .bin-track { right: 4.5%; }
 }
 

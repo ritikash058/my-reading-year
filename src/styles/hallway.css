@@ -573,7 +573,6 @@
   .room-view .window-left { transform-origin: 0 0; }
   .room-view .window-right { transform-origin: 100% 0; }
   .room-view .wall-picture { top: 400px; transform: rotate(-4deg) scale(1.2); }
-  .room-view .room-lamp { transform: scale(1.2); transform-origin: 100% 100%; }
   .room-view .room-plant { transform: scale(1.2); transform-origin: 0 100%; }
 }
 

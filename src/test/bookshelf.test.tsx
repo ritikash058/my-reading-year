@@ -4,6 +4,7 @@ import { act, renderHook } from '@testing-library/react';
 import { BookDetails } from '@/components/BookDetails';
 import { Bookshelf } from '@/components/Bookshelf';
 import { Hallway } from '@/components/Hallway';
+import { LibraryRoom } from '@/components/LibraryRoom';
 import { TrashBin } from '@/components/TrashBin';
 import { useTrash } from '@/hooks/useTrash';
 import { Book } from '@/types/book';
@@ -57,6 +58,18 @@ describe('Hallway', () => {
   it('comes back out into the hallway of the room just left', () => {
     render(<Hallway frontWall={null} books={books} years={years} returnedFrom={2022} onEnter={vi.fn()} />);
     expect(screen.getByRole('button', { name: /2022/ })).toHaveFocus();
+  });
+});
+
+describe('LibraryRoom', () => {
+  it('has a lamp that says whether it is on', () => {
+    const onToggleLamp = vi.fn();
+    const room = (isNight: boolean) => <LibraryRoom isNight={isNight} onToggleLamp={onToggleLamp} wall={null} bin={null}>shelf</LibraryRoom>;
+    const { rerender } = render(room(false));
+    fireEvent.click(screen.getByRole('button', { name: 'Lamp', pressed: false }));
+    expect(onToggleLamp).toHaveBeenCalledOnce();
+    rerender(room(true));
+    expect(screen.getByRole('button', { name: 'Lamp', pressed: true })).toBeInTheDocument();
   });
 });
 

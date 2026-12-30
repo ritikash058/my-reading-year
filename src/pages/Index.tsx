@@ -22,6 +22,7 @@ const Index = () => {
   const { addBook, deleteBooks, getAvailableYears, updateBook, searchResults, isSearching, searchBooks } = useBooks();
   const [searchQuery, setSearchQuery] = useState('');
   const [editingBook, setEditingBook] = useState<Book | null>(null);
+  const [isNight, setIsNight] = useState(false);
   const [readingBook, setReadingBook] = useState<Book | null>(null);
   // The open room lives in the URL, so the browser's back button leaves it.
   const [params, setParams] = useSearchParams();
@@ -96,7 +97,7 @@ const Index = () => {
   }
 
   return <main className="room-view">
-    <LibraryRoom key={openYear} bin={bin} wall={<>
+    <LibraryRoom key={openYear} isNight={isNight} onToggleLamp={() => setIsNight(!isNight)} bin={bin} wall={<>
       {tagline}
       <h1 className="room-title">Your little library.</h1>
       {notices}
