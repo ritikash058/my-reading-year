@@ -32,7 +32,7 @@ export function Bookshelf({ books, selectedYear, onOpen, onDragStart, onTrash }:
             <div className="spine-row">
               {yearBooks.map((book, index) => {
                 const hash = hashBook(book);
-                return <button key={book.id ?? `${book.title}-${index}`} type="button" aria-label={`Open ${book.title} by ${book.author}`} className={`book-spine ${spineTone(book)}`} style={{ '--spine-height': `${218 + hash % 49}px`, '--spine-width': `${58 + hash % 18}px`, '--book-delay': `${Math.min(index, 12) * 45}ms` } as CSSProperties} aria-keyshortcuts="Delete" onClick={() => onOpen(book)} onPointerDown={e => onDragStart(e, book)} onContextMenu={e => e.preventDefault()} onKeyDown={e => { if (e.key === 'Delete') onTrash(book); }}>
+                return <button key={book.id ?? `${book.title}-${index}`} type="button" aria-label={`Open ${book.title} by ${book.author}`} title={`${book.title} by ${book.author}`} className={`book-spine ${spineTone(book)}`} style={{ '--spine-height': `${218 + hash % 49}px`, '--spine-width': `${58 + hash % 18}px`, '--book-delay': `${Math.min(index, 12) * 45}ms` } as CSSProperties} aria-keyshortcuts="Delete" onClick={() => onOpen(book)} onPointerDown={e => onDragStart(e, book)} onContextMenu={e => e.preventDefault()} onKeyDown={e => { if (e.key === 'Delete') onTrash(book); }}>
                   <span className="spine-rule" />
                   <span className="spine-title">{book.title}</span>
                   <span className="spine-author">{book.author}</span>

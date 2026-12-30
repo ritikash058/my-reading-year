@@ -4,6 +4,7 @@ import { LibraryRoom } from '@/components/LibraryRoom';
 import { SearchBar } from '@/components/SearchBar';
 import { Bookshelf } from '@/components/Bookshelf';
 import { BookDetails } from '@/components/BookDetails';
+import { SearchResults } from '@/components/SearchResults';
 import { TrashBin } from '@/components/TrashBin';
 import { useBooks } from '@/hooks/useBooks';
 import { useBookDrag } from '@/hooks/useBookDrag';
@@ -64,7 +65,7 @@ const Index = () => {
 
   const foundNothing = isSearchActive && !isSearching && !displayedBooks.length;
   const searchStatus = isSearching ? 'Searching all records...' : `Found ${displayedBooks.length} ${displayedBooks.length === 1 ? 'book' : 'books'} across all years`;
-  const addBookForm = <AddBookForm onAddBook={async (book, year) => { await addBook(book, year); await library.refetch(); }} onBookUpdate={async (id, book) => { await updateBook(id, book); await library.refetch(); }} selectedYear={activeYear} availableYears={years} editingBook={editingBook} onEditEnd={() => setEditingBook(null)} label={openYear === null ? undefined : `Add a book to ${openYear}`} triggerClassName={openYear === null ? undefined : 'hanging-sign'} />;
+  const addBookForm = <AddBookForm onAddBook={async (book, year) => { await addBook(book, year); await library.refetch(); }} onBookUpdate={async (id, book) => { await updateBook(id, book); await library.refetch(); }} selectedYear={activeYear} availableYears={years} editingBook={editingBook} onEditEnd={() => setEditingBook(null)} label={openYear === null ? undefined : `Add a book to ${openYear}`} triggerClassName={openYear === null ? 'wall-button' : 'hanging-sign'} />;
   const searchBar = <SearchBar value={searchQuery} onChange={handleSearch} placeholder="Search all books by title or author..." />;
   const shelf = <Bookshelf books={displayedBooks} selectedYear={activeYear} onOpen={book => { if (!isDropClick()) setReadingBook(book); }} onDragStart={startDrag} onTrash={book => { moveToBin(book); binRef.current?.focus(); }} />;
   const bin = <TrashBin ref={binRef} books={binnedBooks} dragState={dragState} onRestore={restore} onDeleteForever={deleteForever} />;
@@ -80,7 +81,7 @@ const Index = () => {
     let instead: ReactNode;
     if (library.isLoading) instead = <div className="instead-note" role="status" aria-label="Loading shelves"><Loader2 className="animate-spin" /></div>;
     else if (foundNothing) instead = <p className="instead-note">No books found matching “{searchQuery}”.</p>;
-    else if (isSearchActive) instead = <div className="instead-shelves"><div className="room-bookcase">{shelf}</div><div className="bin-track">{bin}</div></div>;
+    else if (isSearchActive) instead = <SearchResults bin={bin}>{shelf}</SearchResults>;
 
     return <main>
       <Hallway books={allBooks} years={years} returnedFrom={lastRoom.current} onEnter={goTo} instead={instead} frontWall={<>

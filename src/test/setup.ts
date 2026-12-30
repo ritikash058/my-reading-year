@@ -16,3 +16,8 @@ Object.defineProperty(window, "matchMedia", {
 
 // Not implemented by jsdom.
 Element.prototype.scrollIntoView = () => {};
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};

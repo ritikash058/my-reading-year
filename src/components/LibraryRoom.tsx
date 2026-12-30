@@ -1,5 +1,7 @@
 import { ReactNode } from 'react';
+import { fitRoom, useFit } from '@/hooks/useFitBooks';
 import '@/styles/night.css';
+import '@/styles/shelf-fit.css';
 
 interface LibraryRoomProps {
   children: ReactNode;
@@ -10,7 +12,9 @@ interface LibraryRoomProps {
 }
 
 export function LibraryRoom({ children, wall, bin, isNight, onToggleLamp }: LibraryRoomProps) {
-  return <div className="library-room" data-night={isNight}>
+  const roomRef = useFit(fitRoom);
+
+  return <div ref={roomRef} className="library-room" data-night={isNight}>
     <div className="room-wall" aria-hidden="true">
       <div className="room-window window-left"><div className="window-sky"><span className="window-cloud" /><span className="window-hills" /></div><span className="window-cross" /><span className="window-sill" /></div>
       <div className="room-window window-right"><div className="window-sky"><span className="window-cloud" /><span className="window-hills" /></div><span className="window-cross" /><span className="window-sill" /></div>
