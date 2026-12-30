@@ -1,9 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Dancing+Script:wght@700&family=Jost:wght@400;800&family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;500;600&family=Space+Mono&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
 
 /* Book Tracker Design System - Warm, Literary Aesthetic */
 
@@ -194,21 +193,13 @@
   .empty-shelf { width: 100%; min-height: 270px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: hsl(var(--shelf-edge)); }
   .shelf-bookend { margin-left: auto; color: hsl(var(--spine-0)); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 12px 0; }
   .shelf-bookend span { width: 40px; height: 32px; background: hsl(var(--shelf-wood)); border-radius: 3px 3px 10px 10px; }
-  .open-book-dialog { perspective: 1200px; background: hsl(var(--paper)); box-shadow: 0 25px 90px hsl(var(--foreground) / .35); border-radius: 8px; }
-  .open-book { display: grid; grid-template-columns: .9fr 1.1fr; max-height: 85dvh; overflow-y: auto; animation: book-unfold .65s cubic-bezier(.2,.8,.2,1); transform-origin: left center; }
-  .book-left-page { display: flex; flex-direction: column; align-items: center; padding: 40px 30px; background: linear-gradient(90deg, hsl(var(--paper)), hsl(var(--secondary)) 96%, hsl(var(--border))); border-right: 1px solid hsl(var(--border)); }
-  .detail-cover { margin-top: 25px; min-height: 270px; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; padding: 20px; background: hsl(var(--spine-0)); color: hsl(var(--spine-ink)); border-radius: 3px 7px 7px 3px; box-shadow: inset 5px 0 5px hsl(var(--foreground) / .2), 7px 8px 0 -3px hsl(var(--border)), 8px 12px 20px hsl(var(--foreground) / .16); }
-  .detail-cover img { max-height: 225px; max-width: 100%; object-fit: contain; }
-  .book-right-page { position: relative; padding: 40px 32px 55px; background: linear-gradient(90deg, hsl(var(--border) / .55), hsl(var(--paper)) 7%); }
-  .page-number { position: absolute; bottom: 18px; right: 30px; font-size: 10px; color: hsl(var(--muted-foreground)); }
   @keyframes spine-arrive { from { opacity: 0; translate: 0 -18px; } to { opacity: 1; translate: 0 0; } }
-  @keyframes book-unfold { from { opacity: 0; transform: rotateY(-35deg) scale(.92); } to { opacity: 1; transform: rotateY(0) scale(1); } }
-  @media (max-width: 640px) { .shelf-interior { padding: 20px 14px 0; border-width: 5px; } .spine-row { gap: 4px; row-gap: 20px; } .shelf-bookend { display: none; } .book-spine { flex-basis: 54px; } .open-book { grid-template-columns: 1fr; } .book-left-page { padding: 25px; border-right: 0; border-bottom: 1px solid hsl(var(--border)); } .detail-cover { min-height: 150px; max-width: 190px; margin-top: 15px; } .detail-cover img { max-height: 140px; } .book-left-page > p { display: none; } .book-right-page { padding: 30px 25px 50px; } }
-  @media (prefers-reduced-motion: reduce) { .book-spine, .open-book { animation: none; transition: none; } .book-spine:hover { transform: none; } }
+  @media (max-width: 640px) { .shelf-interior { padding: 20px 14px 0; border-width: 5px; } .spine-row { gap: 4px; row-gap: 20px; } .shelf-bookend { display: none; } .book-spine { flex-basis: 54px; } }
+  @media (prefers-reduced-motion: reduce) { .book-spine { animation: none; transition: none; } .book-spine:hover { transform: none; } }
 }
 
 @layer components {
-  .library-room { position: relative; isolation: isolate; min-height: 650px; padding: 65px 0 105px; border-radius: 24px; overflow: hidden; background: hsl(var(--room-wall)); box-shadow: inset 0 0 45px hsl(var(--shelf-wood) / .1); }
+  .library-room { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-height: 720px; padding: 65px 0 105px; border-radius: 24px; overflow: hidden; overflow: clip; background: hsl(var(--room-wall)); box-shadow: inset 0 0 45px hsl(var(--shelf-wood) / .1); }
   .room-wall { position: absolute; z-index: -2; inset: 0; background: repeating-linear-gradient(90deg, hsl(var(--room-wall)) 0 38px, hsl(var(--room-stripe) / .38) 38px 76px); }
   .room-wall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(125deg, hsl(var(--room-cloud) / .35), transparent 55%); pointer-events: none; }
   .room-window { position: absolute; top: 75px; width: 138px; height: 210px; border: 9px solid hsl(var(--shelf-wood)); border-radius: 70px 70px 2px 2px; box-shadow: 4px 5px 0 hsl(var(--shelf-edge) / .14), inset 0 0 0 3px hsl(var(--room-cloud)); }
@@ -239,15 +230,10 @@
   .bookcase-feet span { width: 25px; height: 23px; background: hsl(var(--shelf-edge)); }
   .room-floor { position: absolute; bottom: 0; height: 135px; left: 0; right: 0; z-index: -1; border-top: 12px solid hsl(var(--shelf-wood) / .6); background: repeating-linear-gradient(8deg, transparent 0 38px, hsl(var(--shelf-wood) / .13) 39px 40px), hsl(var(--room-floor)); }
   .room-rug { width: 75%; height: 65px; border-radius: 50%; margin: 35px auto 0; background: hsl(var(--room-lamp) / .28); border: 4px double hsl(var(--shelf-edge) / .2); }
-  .room-lamp { position: absolute; right: 7%; bottom: 94px; width: 100px; height: 300px; z-index: 1; }
-  .lamp-shade { position: absolute; top: 0; width: 100px; height: 75px; background: linear-gradient(110deg, hsl(var(--room-lamp)), hsl(var(--room-cloud))); clip-path: polygon(17% 0, 83% 0, 100% 100%, 0 100%); border-radius: 8px; z-index: 2; }
-  .lamp-stem { width: 7px; position: absolute; left: 47px; top: 65px; bottom: 8px; background: hsl(var(--shelf-wood)); }
-  .lamp-base { position: absolute; bottom: 0; left: 15px; width: 70px; height: 9px; border-radius: 50% 50% 3px 3px; background: hsl(var(--shelf-edge)); }
   .room-plant { position: absolute; left: 7%; bottom: 90px; width: 100px; height: 185px; z-index: 1; }
   .plant-pot { position: absolute; bottom: 0; left: 16px; width: 70px; height: 65px; background: linear-gradient(100deg, hsl(var(--shelf-wood)), hsl(var(--room-floor))); border-radius: 5px 5px 24px 24px; border-top: 8px solid hsl(var(--shelf-wood)); }
   .plant-stem { position: absolute; left: 49px; bottom: 55px; width: 4px; height: 115px; background: hsl(var(--room-leaf)); }
   .room-plant i { position: absolute; width: 42px; height: 24px; border-radius: 0 75% 0 75%; background: hsl(var(--room-leaf)); left: 10px; top: 20px; transform: rotate(25deg); }
   .room-plant i:nth-of-type(2) { left: 50px; top: 42px; transform: rotate(-65deg); } .room-plant i:nth-of-type(3) { top: 65px; } .room-plant i:nth-of-type(4) { top: 83px; left: 50px; transform: rotate(-65deg); } .room-plant i:nth-of-type(5) { top: 0; left: 31px; transform: rotate(65deg); }
-  @media (max-width: 900px) { .room-window { width: 100px; height: 170px; } .window-left { left: 3%; } .window-right { right: 3%; } .room-lamp { right: 3%; transform: scale(.8); transform-origin: bottom center; } .room-plant { left: 3%; transform: scale(.8); transform-origin: bottom center; } .room-bookcase { width: 62%; } .wall-picture { left: 5%; } }
-  @media (max-width: 640px) { .library-room { padding: 185px 0 80px; min-height: 650px; border-radius: 16px; } .room-bookcase { width: 88%; border-width: 10px; border-top-width: 14px; } .room-window { top: 25px; width: 82px; height: 120px; border-width: 6px; } .window-left { left: 10%; } .window-right { right: 10%; } .window-cross::after { left: -38px; width: 78px; } .wall-picture, .room-lamp, .room-plant { display: none; } .room-shelves .shelf-interior { padding: 40px 12px 0; } .room-shelves .year-shelf-heading { left: 14px; right: 14px; } .shelf-heading-note { font-size: 7px; } .room-floor { height: 100px; } .room-rug { width: 92%; height: 40px; margin-top: 25px; } .room-shelves .book-spine { flex-basis: 48px; } }
-}
+  @media (max-width: 900px) { .window-cross::after { left: -38px; width: 82px; } .room-window { width: 100px; height: 170px; } .window-left { left: 3%; } .window-right { right: 3%; } .room-plant { left: 3%; transform: scale(.8); transform-origin: bottom center; } .room-bookcase { width: 62%; } .wall-picture { left: 5%; } }
+  @media (max-width: 640px) { .library-room { padding: 185px 0 80px; min-height: 650px; border-radius: 16px; } .room-bookcase { width: 88%; border-width: 10px; border-top-width: 14px; } .room-window { top: 25px; width: 82px; height: 120px; border-width: 6px; } .window-left { left: 10%; } .window-right { right: 10%; } .window-cross::after { left: -38px; width: 78px; } .wall-picture, .room-plant { display: none; } .room-shelves .shelf-interior { padding: 40px 12px 0; } .room-shelves .year-shelf-heading { left: 14px; right: 14px; } .shelf-heading-note { font-size: 7px; } .room-floor { height: 100px; } .room-rug { width: 92%; height: 40px; margin-top: 25px; } .room-shelves .book-spine { flex-basis: 48px; } }

@@ -1,0 +1,145 @@
+/* A vintage admission ticket, shown while hovering a spine. */
+.ticket {
+  --stub: 142px;
+  position: fixed;
+  z-index: 55;
+  /* On the wrapper, because the mask below would cut a shadow off. */
+  filter: drop-shadow(0 12px 14px rgb(20 10 4 / 0.45)) drop-shadow(0 1px 2px rgb(20 10 4 / 0.4));
+  pointer-events: none;
+  transform: rotate(-4deg);
+  animation: ticket-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.ticket-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 12px;
+  color: #17463a;
+  background: #f5e9cf;
+  /* Punches a notch out of each side, level with the tear line. */
+  -webkit-mask:
+    radial-gradient(circle 13px at 0 var(--stub), transparent 97%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle 13px at 100% var(--stub), transparent 97%, #000) 100% 0 / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 13px at 0 var(--stub), transparent 97%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle 13px at 100% var(--stub), transparent 97%, #000) 100% 0 / 51% 100% no-repeat;
+}
+.ticket-face::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1.5px solid #c39a4a;
+  border-radius: 6px;
+}
+
+.ticket-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--stub);
+  padding: 14px 8px 6px;
+  border-bottom: 2px dashed #b3262e;
+  /* Keeps the tear line between the notches. */
+  margin: 0 13px;
+  text-align: center;
+}
+
+.ticket-title,
+.ticket-author {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  font-family: Jost, 'Source Sans 3', sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.ticket-title {
+  -webkit-line-clamp: 4;
+  color: #b3262e;
+  font-size: 34px;
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+}
+.ticket-title[data-size='medium'] { font-size: 25px; }
+.ticket-title[data-size='long'] { font-size: 19px; line-height: 1.15; letter-spacing: 0.01em; }
+.ticket-title[data-size='epic'] { font-size: 15px; line-height: 1.15; letter-spacing: 0; }
+.ticket-author {
+  -webkit-line-clamp: 2;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+}
+.ticket-author[data-long='true'] { font-size: 11.5px; letter-spacing: 0.08em; }
+.ticket-stars { color: #a87a24; font-size: 13px; line-height: 1; letter-spacing: 0.22em; }
+
+.ticket-bottom {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-height: 0;
+  padding: 14px 24px 24px;
+}
+.ticket-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.ticket-details dt {
+  color: #6f6a58;
+  font-family: Jost, 'Source Sans 3', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ticket-details dd {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  font-family: 'Space Mono', 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.25;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+/* The cover, printed flat rather than taped on. */
+.ticket .taped-cover {
+  flex: none;
+  width: 104px;
+  height: 100%;
+  padding: 0;
+  background: none;
+  box-shadow: 0 0 0 1.5px #17463a;
+  transform: none;
+}
+.ticket .taped-cover::before,
+.ticket .taped-cover::after { display: none; }
+.ticket .taped-cover img,
+.ticket .taped-cover-plain { height: 100%; aspect-ratio: auto; }
+.ticket .taped-cover-plain { padding: 12px 7px; font-size: 10.5px; line-height: 1.25; }
+.ticket .taped-cover-plain .font-display {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  max-width: 100%;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.ticket .taped-cover-plain svg { width: 22px; height: 22px; }
+
+@keyframes ticket-in {
+  from { opacity: 0; transform: translateY(10px) rotate(-9deg) scale(0.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticket { animation: none; }
+}

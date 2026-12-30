@@ -1,0 +1,130 @@
+/* ---------- One screen per room ---------- */
+
+/* useFitBooks sets --k, the scale of the books, so that everything fits.
+   Phones are the exception: past a minimum book size, the room grows. */
+.room-view .library-room {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.room-view .room-lettering,
+.room-view .room-bookcase { flex-shrink: 0; }
+
+.room-view .room-shelves .spine-row,
+.instead-shelves .room-shelves .spine-row {
+  --row: calc(270px * var(--k, 1));
+  --plank: calc(24px * var(--k, 1));
+  column-gap: calc(5px * var(--k, 1));
+  min-height: calc(var(--row) + 14px);
+}
+.room-view .library-room[data-ornament='false'] .shelf-bookend { display: none; }
+
+/* Doubled to outrank the fixed phone width in index.css. */
+.book-spine.book-spine[data-fit] {
+  flex: 0 0 calc(var(--spine-width) * var(--k));
+  height: calc(var(--spine-height) * var(--k));
+  padding: calc(12px * var(--k)) calc(8px * var(--k));
+}
+.room-shelves .book-spine[data-fit] { margin-top: calc(var(--row) - var(--spine-height) * var(--k)); }
+.book-spine[data-fit] .spine-title {
+  margin: calc(13px * var(--k)) 0 calc(8px * var(--k));
+  font-size: calc(15px * var(--k));
+}
+.book-spine[data-fit] .spine-author { font-size: max(8px, 9px * var(--k)); }
+.book-spine[data-fit] .spine-emblem { margin: calc(7px * var(--k)) 0; }
+
+/* Small spines keep only the title, as large as the spine allows. */
+.book-spine.book-spine[data-fit='dense'] { padding-inline: 0; }
+.book-spine[data-fit='dense'] .spine-author,
+.book-spine[data-fit='dense'] .spine-emblem { display: none; }
+.book-spine[data-fit='dense'] .spine-title { font-size: max(8.5px, 21px * var(--k)); line-height: 1.2; }
+
+/* ---------- Search results ---------- */
+
+.instead-shelves .room-shelves {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 12px;
+  background: hsl(var(--shelf-wood));
+}
+.instead-shelves .room-shelves[data-columns='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.instead-shelves .room-shelves[data-columns='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.instead-shelves .room-shelves[data-columns='2'] .year-shelf:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Shelves side by side share a height, with the books at the bottom. */
+.instead-shelves .year-shelf,
+.instead-shelves .shelf-cabinet,
+.instead-shelves .shelf-interior { display: flex; flex-direction: column; }
+.instead-shelves .shelf-cabinet,
+.instead-shelves .shelf-interior { flex: 1; }
+.instead-shelves .shelf-interior { justify-content: flex-end; }
+
+.instead-shelves .shelf-bookend,
+.instead-shelves .shelf-label,
+.instead-shelves .shelf-heading-note { display: none; }
+.instead-shelves .room-shelves .shelf-plank { height: 12px; }
+.instead-shelves .room-shelves .year-shelf-heading { top: 8px; }
+.instead-shelves .room-shelves .shelf-interior { padding-top: 26px; }
+
+@media (min-width: 641px) and (min-height: 501px) {
+  .instead-shelves { padding-block: 28px; }
+}
+
+/* ---------- A crowded room ---------- */
+
+/* The lettering shrinks into one line with the sign, level with the Hallway
+   button, which leaves the rest of the wall to the bookcase. */
+.library-room[data-crowded='true'] { padding-top: 84px; }
+.library-room[data-crowded='true'] .room-lettering {
+  position: absolute;
+  top: 14px;
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  column-gap: 28px;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+.library-room[data-crowded='true'] .tagline {
+  grid-area: 1 / 1;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+}
+.library-room[data-crowded='true'] .tagline svg { width: 12px; height: 12px; }
+.library-room[data-crowded='true'] .room-title { grid-area: 2 / 1; font-size: var(--title-size, 28px); line-height: 1.05; }
+.library-room[data-crowded='true'] .hanging-sign { grid-area: 1 / 2 / 3 / 3; }
+.library-room[data-crowded='true'] .front-note { grid-column: 1 / -1; }
+.library-room[data-crowded='true'] .hanging-sign.hanging-sign { min-height: 44px; margin-top: 0; padding-block: 6px; }
+.library-room[data-crowded='true'] .hanging-sign::before,
+.library-room[data-crowded='true'] .hanging-sign::after { height: 16px; }
+
+@media (max-width: 1024px) {
+  .library-room[data-crowded='true'] { padding-top: 126px; }
+  .library-room[data-crowded='true'] .room-lettering { right: 16px; justify-content: end; column-gap: 20px; }
+  .library-room[data-crowded='true'] .room-title { font-size: 1.75rem; }
+  .library-room[data-crowded='true'] .lamp-spot { --lamp-w: 42px; --lamp-h: 58px; }
+}
+@media (max-width: 380px) {
+  .hanging-sign.hanging-sign { padding-inline: 11px; }
+}
+
+/* ---------- Short screens ---------- */
+
+@media (max-height: 760px) {
+  .wall-picture { display: none; }
+}
+@media (max-height: 760px) and (min-width: 1025px) {
+  .lamp-spot { --lamp-h: clamp(150px, 100dvh - 400px, 366px); }
+}
+/* A phone on its side: no wall to speak of, so the lamp stands on the floor. */
+@media (max-height: 500px) {
+  .room-view .room-floor { height: 62px; }
+  .room-view .room-plant { display: none; }
+  .room-view .lamp-spot { --lamp-w: 56px; --lamp-h: 150px; right: auto; left: -92px; bottom: -34px; }
+}

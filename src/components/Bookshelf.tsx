@@ -1,6 +1,11 @@
-import { CSSProperties } from 'react';
+import { CSSProperties, PointerEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Book } from '@/types/book';
 import { BookOpen, Leaf } from 'lucide-react';
+import { hashBook, spineTone } from '@/lib/spineTone';
+import { BookTicket } from './BookTicket';
+
+/** Long enough that sweeping across a shelf does not flash a card per book. */
+const HOVER_DELAY = 180;
 
 export function groupBooksByYear(books: Book[]) {
   const groups = new Map<number, Book[]>();
@@ -8,15 +13,27 @@ export function groupBooksByYear(books: Book[]) {
   return [...groups.entries()].sort(([a], [b]) => b - a);
 }
 
-const spineTones = ['spine-tone-0', 'spine-tone-1', 'spine-tone-2', 'spine-tone-3', 'spine-tone-4', 'spine-tone-5'];
-
 interface BookshelfProps {
   books: Book[];
   selectedYear: number;
   onOpen: (book: Book) => void;
+  onDragStart: (e: PointerEvent<HTMLElement>, book: Book) => void;
+  onTrash: (book: Book) => void;
 }
 
-export function Bookshelf({ books, selectedYear, onOpen }: BookshelfProps) {
+export function Bookshelf({ books, selectedYear, onOpen, onDragStart, onTrash }: BookshelfProps) {
+  const [hovered, setHovered] = useState<{ book: Book; spine: DOMRect } | null>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout>>();
+  const hideTicket = useCallback(() => {
+    clearTimeout(hoverTimer.current);
+    setHovered(null);
+  }, []);
+  const showTicket = (book: Book, spine: HTMLElement) => {
+    clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => setHovered({ book, spine: spine.getBoundingClientRect() }), HOVER_DELAY);
+  };
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
+
   const groups = groupBooksByYear(books);
   const shelves = groups.length ? groups : [[selectedYear, []] as [number, Book[]]];
   return <div className="room-shelves">
@@ -30,8 +47,8 @@ export function Bookshelf({ books, selectedYear, onOpen }: BookshelfProps) {
           <div className="shelf-interior">
             <div className="spine-row">
               {yearBooks.map((book, index) => {
-                const hash = [...book.title + book.author].reduce((sum, c) => sum + c.charCodeAt(0), 0);
-                return <button key={book.id ?? `${book.title}-${index}`} type="button" aria-label={`Open ${book.title} by ${book.author}`} className={`book-spine ${spineTones[hash % 6]}`} style={{ '--spine-height': `${218 + hash % 49}px`, '--spine-width': `${58 + hash % 18}px`, '--book-delay': `${Math.min(index, 12) * 45}ms` } as CSSProperties} onClick={() => onOpen(book)}>
+                const hash = hashBook(book);
+                return <button key={book.id ?? `${book.title}-${index}`} type="button" aria-label={`Open ${book.title} by ${book.author}`} className={`book-spine ${spineTone(book)}`} style={{ '--spine-height': `${218 + hash % 49}px`, '--spine-width': `${58 + hash % 18}px`, '--book-delay': `${Math.min(index, 12) * 45}ms` } as CSSProperties} aria-keyshortcuts="Delete" onClick={() => onOpen(book)} onPointerDown={e => { hideTicket(); onDragStart(e, book); }} onPointerEnter={e => { if (e.pointerType === 'mouse' && e.buttons === 0) showTicket(book, e.currentTarget); }} onPointerLeave={hideTicket} onKeyUp={e => { if (e.key === 'Tab') showTicket(book, e.currentTarget); }} onBlur={hideTicket} onContextMenu={e => e.preventDefault()} onKeyDown={e => { hideTicket(); if (e.key === 'Delete') onTrash(book); }}>
                   <span className="spine-rule" />
                   <span className="spine-title">{book.title}</span>
                   <span className="spine-author">{book.author}</span>
@@ -47,6 +64,6 @@ export function Bookshelf({ books, selectedYear, onOpen }: BookshelfProps) {
         </div>
       </section>
     ))}
-
+    {hovered && books.includes(hovered.book) && <BookTicket key={hovered.book.id} book={hovered.book} spine={hovered.spine} onHide={hideTicket} />}
   </div>;
 }
